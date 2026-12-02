@@ -1,26 +1,216 @@
 @import "tailwindcss";
 
+/*
+ * Qasar Laban design tokens.
+ * --brand is the single accent. Swap it (and --brand-deep / --brand-soft) once
+ * the official logo colour is confirmed; everything else derives from it.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --brand: #1a4bd1;
+  --brand-deep: #0f2f8f;
+  --brand-soft: #eaf0ff;
+  --brand-mist: #f4f7ff;
+
+  --canvas: #ffffff;
+  --surface: #f6f8fc;
+  --surface-2: #eef2f9;
+  --ink: #0f1b33;
+  --ink-2: #3c4a66;
+  --muted: #5d6a85;
+  --line: #e3e8f2;
+  --line-strong: #cfd7e6;
+
+  --good: #15803d;
+  --good-soft: #e8f6ed;
+  --warn: #b45309;
+  --warn-soft: #fdf3e3;
+  --bad: #c2410c;
+  --bad-soft: #fdeee6;
+  --star: #f5b301;
+
+  /* chart roles (validated: dataviz validate_palette, light) */
+  --viz-pos: #1a4bd1;
+  --viz-neg: #e04f4f;
+  --viz-mid: #9aa6bb;
+  --viz-alt: #f2a600;
+  --viz-grid: #e9edf4;
+  --viz-c1: #e04f4f;
+  --viz-c2: #257de0;
+  --viz-c3: #f2a600;
+  --viz-c4: #00b894;
+
+  --shadow-tint: 15 27 51;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Admin console supports dark mode; the customer flow stays light (brand is white-first). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .admin-theme {
+    color-scheme: dark;
+    --brand: #6f95ff;
+    --brand-deep: #9db6ff;
+    --brand-soft: #18264a;
+    --brand-mist: #121c35;
+    --canvas: #0b1222;
+    --surface: #111a2e;
+    --surface-2: #17213a;
+    --ink: #e8edf7;
+    --ink-2: #c3cce0;
+    --muted: #93a0bb;
+    --line: #223050;
+    --line-strong: #2f3f63;
+    --good: #4ade80;
+    --good-soft: #10291c;
+    --warn: #fbbf24;
+    --warn-soft: #2d2210;
+    --bad: #fb923c;
+    --bad-soft: #2f1a10;
+    --shadow-tint: 0 0 0;
+    --viz-pos: #6f95ff;
+    --viz-neg: #eb6263;
+    --viz-mid: #55627d;
+    --viz-alt: #d28e05;
+    --viz-grid: #1d2944;
+    --viz-c1: #eb6263;
+    --viz-c2: #338ced;
+    --viz-c3: #d28e05;
+    --viz-c4: #00a888;
+  }
+}
+:root[data-theme="dark"] .admin-theme {
+  color-scheme: dark;
+  --brand: #6f95ff;
+  --brand-deep: #9db6ff;
+  --brand-soft: #18264a;
+  --brand-mist: #121c35;
+  --canvas: #0b1222;
+  --surface: #111a2e;
+  --surface-2: #17213a;
+  --ink: #e8edf7;
+  --ink-2: #c3cce0;
+  --muted: #93a0bb;
+  --line: #223050;
+  --line-strong: #2f3f63;
+  --good: #4ade80;
+  --good-soft: #10291c;
+  --warn: #fbbf24;
+  --warn-soft: #2d2210;
+  --bad: #fb923c;
+  --bad-soft: #2f1a10;
+  --shadow-tint: 0 0 0;
+  --viz-pos: #6f95ff;
+  --viz-neg: #eb6263;
+  --viz-mid: #55627d;
+  --viz-alt: #d28e05;
+  --viz-grid: #1d2944;
+  --viz-c1: #eb6263;
+  --viz-c2: #338ced;
+  --viz-c3: #d28e05;
+  --viz-c4: #00a888;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-mist: var(--brand-mist);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-star: var(--star);
+  --color-viz-pos: var(--viz-pos);
+  --color-viz-neg: var(--viz-neg);
+  --color-viz-mid: var(--viz-mid);
+  --color-viz-alt: var(--viz-alt);
+  --color-viz-c1: var(--viz-c1);
+  --color-viz-c2: var(--viz-c2);
+  --color-viz-c3: var(--viz-c3);
+  --color-viz-c4: var(--viz-c4);
+  --color-viz-grid: var(--viz-grid);
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-jakarta), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --ease-out-soft: var(--ease-out);
+  --ease-spring: var(--ease-spring);
+
+  --shadow-soft: 0 1px 2px rgb(var(--shadow-tint) / 0.04), 0 8px 24px -12px rgb(var(--shadow-tint) / 0.12);
+  --shadow-lift: 0 2px 4px rgb(var(--shadow-tint) / 0.04), 0 18px 40px -18px rgb(var(--shadow-tint) / 0.22);
+  --shadow-brand: 0 10px 30px -12px rgb(26 75 209 / 0.45);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+h1,
+h2 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle dessert-sprinkle pattern for customer backdrops (fixed layer only) */
+.sprinkles {
+  background-image:
+    radial-gradient(circle at 12% 18%, rgb(26 75 209 / 0.09) 0 3px, transparent 4px),
+    radial-gradient(circle at 78% 12%, rgb(245 179 1 / 0.16) 0 3px, transparent 4px),
+    radial-gradient(circle at 64% 72%, rgb(26 75 209 / 0.07) 0 4px, transparent 5px),
+    radial-gradient(circle at 24% 84%, rgb(236 72 153 / 0.08) 0 3px, transparent 4px),
+    radial-gradient(circle at 90% 56%, rgb(26 75 209 / 0.08) 0 2px, transparent 3px);
+  background-size: 220px 220px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }

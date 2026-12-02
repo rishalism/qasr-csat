@@ -1,0 +1,37 @@
+/** Customer-facing copy. English only for now; Malayalam and Arabic land in Phase 3. */
+export const RATING_REACTIONS = [
+  { emoji: "😞", label: "Not good", tone: "#64748b" },
+  { emoji: "😕", label: "Could be better", tone: "#64748b" },
+  { emoji: "🙂", label: "It was okay", tone: "#1a4bd1" },
+  { emoji: "😋", label: "Really good", tone: "#1a4bd1" },
+  { emoji: "🤩", label: "Absolutely loved it", tone: "#1a4bd1" },
+] as const;
+
+export const COPY = {
+  welcomeTitle: "How was your treat?",
+  welcomeBody: "Takes about 20 seconds. Honest answers help us make every dessert better.",
+  start: "Let's go",
+  ratingTitle: "Rate your visit",
+  ratingHint: "Tap or slide across the stars",
+  next: "Next",
+  skip: "Skip",
+  back: "Back",
+  contactTitle: "Almost done!",
+  contactBody: "So we can thank you, or make things right.",
+  name: "Your name",
+  phone: "Mobile number",
+  email: "Email",
+  addEmail: "Add email (optional)",
+  consent: "Send me offers and updates on WhatsApp",
+  privacy: "Only used for this feedback. Never shared.",
+  submit: "Send feedback",
+  sending: "Sending…",
+  thanksHigh: "You made our day!",
+  thanksMid: "Thanks for being honest!",
+  thanksLow: "We are really sorry.",
+  thanksHighBody: "Thank you for loving our desserts. See you again soon!",
+  thanksMidBody: "Your feedback goes straight to our team so we can do better next time.",
+  thanksLowBody: "Your outlet manager will look into this personally. Thank you for telling us.",
+  resting: "This QR code is taking a break",
+  restingBody: "Please ask our team for a fresh code, or try another one on the table.",
+} as const;
