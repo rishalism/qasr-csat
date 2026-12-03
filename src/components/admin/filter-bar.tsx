@@ -57,7 +57,7 @@ export function FilterBar({
           ))}
         </Select>
       )}
-      <div role="group" aria-label="Date range" className="inline-flex h-9 rounded-lg border border-line bg-canvas p-0.5">
+      <div role="group" aria-label="Date range" className="inline-flex h-9 rounded-lg bg-surface-2 p-0.5">
         {RANGE_PRESETS.map((p) => (
           <button
             key={p.key}
@@ -66,7 +66,7 @@ export function FilterBar({
             onClick={() => update({ range: p.key, from: null, to: null })}
             className={cn(
               "rounded-md px-3 text-[13px] font-semibold transition-colors",
-              range === p.key ? "bg-brand-soft text-brand-deep" : "text-ink-2 hover:text-ink",
+              range === p.key ? "bg-canvas text-ink shadow-[0_1px_2px_rgb(var(--shadow-tint)/0.08)]" : "text-muted hover:text-ink",
             )}
           >
             {p.key.toUpperCase()}
@@ -78,7 +78,7 @@ export function FilterBar({
           onClick={() => update({ range: "custom", from: customFrom, to: customTo })}
           className={cn(
             "rounded-md px-3 text-[13px] font-semibold transition-colors",
-            range === "custom" ? "bg-brand-soft text-brand-deep" : "text-ink-2 hover:text-ink",
+            range === "custom" ? "bg-canvas text-ink shadow-[0_1px_2px_rgb(var(--shadow-tint)/0.08)]" : "text-muted hover:text-ink",
           )}
         >
           Custom

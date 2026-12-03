@@ -80,7 +80,7 @@ async function ReviewDetail({ params }: { params: PageProps<"/admin/reviews/[id]
               {review.sentiment}
             </Badge>
           </div>
-          <h1 className="mt-3 font-display text-[26px] font-bold tracking-tight">{c.name}</h1>
+          <h1 className="mt-3 text-[24px] font-semibold tracking-tight">{c.name}</h1>
           <p className="mt-1 text-[13.5px] text-muted">
             {review.outlets?.name} · {PLACEMENT_LABEL[review.placement]}
             {review.qr_codes?.label ? ` (${review.qr_codes.label})` : ""} ·{" "}

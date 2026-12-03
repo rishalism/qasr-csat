@@ -57,7 +57,7 @@ async function OutletDetail({ params }: { params: PageProps<"/admin/outlets/[id]
       </Link>
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="font-display text-[28px] font-bold tracking-tight">{outlet.name}</h1>
+          <h1 className="text-[24px] font-semibold tracking-tight">{outlet.name}</h1>
           <p className="mt-1 text-[14px] text-muted">
             {[outlet.address, outlet.city, outlet.phone].filter(Boolean).join(" · ")}
           </p>
@@ -79,7 +79,7 @@ async function OutletDetail({ params }: { params: PageProps<"/admin/outlets/[id]
         ].map((k) => (
           <Card key={k.label} className="px-4 py-3.5">
             <p className="text-[12.5px] text-muted">{k.label}</p>
-            <p className={`mt-1 font-display text-[26px] font-bold leading-none tabular ${k.bad ? "text-bad" : "text-ink"}`}>{k.value}</p>
+            <p className={`mt-1 text-[24px] font-semibold leading-none tabular ${k.bad ? "text-bad" : "text-ink"}`}>{k.value}</p>
           </Card>
         ))}
       </div>

@@ -44,54 +44,40 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Admin console supports dark mode; the customer flow stays light (brand is white-first). */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .admin-theme {
-    color-scheme: dark;
-    --brand: #6f95ff;
-    --brand-deep: #9db6ff;
-    --brand-soft: #18264a;
-    --brand-mist: #121c35;
-    --canvas: #0b1222;
-    --surface: #111a2e;
-    --surface-2: #17213a;
-    --ink: #e8edf7;
-    --ink-2: #c3cce0;
-    --muted: #93a0bb;
-    --line: #223050;
-    --line-strong: #2f3f63;
-    --good: #4ade80;
-    --good-soft: #10291c;
-    --warn: #fbbf24;
-    --warn-soft: #2d2210;
-    --bad: #fb923c;
-    --bad-soft: #2f1a10;
-    --shadow-tint: 0 0 0;
-    --viz-pos: #6f95ff;
-    --viz-neg: #eb6263;
-    --viz-mid: #55627d;
-    --viz-alt: #d28e05;
-    --viz-grid: #1d2944;
-    --viz-c1: #eb6263;
-    --viz-c2: #338ced;
-    --viz-c3: #d28e05;
-    --viz-c4: #00a888;
-  }
+/*
+ * Admin console: neutral, white-first palette by default (light).
+ * Dark is opt-in via the theme toggle, which sets <html data-theme="dark">.
+ * The customer flow keeps the brand-tinted tokens above.
+ */
+.admin-theme {
+  color-scheme: light;
+  --brand-soft: #eef2ff;
+  --brand-mist: #f5f7ff;
+  --canvas: #ffffff;
+  --surface: #fafafa;
+  --surface-2: #f4f4f5;
+  --ink: #18181b;
+  --ink-2: #3f3f46;
+  --muted: #71717a;
+  --line: #e9e9ec;
+  --line-strong: #d4d4d8;
+  --viz-grid: #f1f1f3;
+  --shadow-tint: 24 24 27;
 }
 :root[data-theme="dark"] .admin-theme {
   color-scheme: dark;
   --brand: #6f95ff;
   --brand-deep: #9db6ff;
-  --brand-soft: #18264a;
-  --brand-mist: #121c35;
-  --canvas: #0b1222;
-  --surface: #111a2e;
-  --surface-2: #17213a;
-  --ink: #e8edf7;
-  --ink-2: #c3cce0;
-  --muted: #93a0bb;
-  --line: #223050;
-  --line-strong: #2f3f63;
+  --brand-soft: #1a2240;
+  --brand-mist: #131a30;
+  --canvas: #0c0c0e;
+  --surface: #121215;
+  --surface-2: #1b1b1f;
+  --ink: #f4f4f5;
+  --ink-2: #d4d4d8;
+  --muted: #a1a1aa;
+  --line: #26262b;
+  --line-strong: #3a3a40;
   --good: #4ade80;
   --good-soft: #10291c;
   --warn: #fbbf24;
@@ -101,9 +87,9 @@
   --shadow-tint: 0 0 0;
   --viz-pos: #6f95ff;
   --viz-neg: #eb6263;
-  --viz-mid: #55627d;
+  --viz-mid: #71717a;
   --viz-alt: #d28e05;
-  --viz-grid: #1d2944;
+  --viz-grid: #1d1d22;
   --viz-c1: #eb6263;
   --viz-c2: #338ced;
   --viz-c3: #d28e05;
@@ -171,13 +157,16 @@ body {
   border-radius: 6px;
 }
 
-h1,
-h2 {
-  text-wrap: balance;
-}
+/* In the base layer so utilities (e.g. `truncate` -> nowrap) can override the wrap mode */
+@layer base {
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
 
-p {
-  text-wrap: pretty;
+  p {
+    text-wrap: pretty;
+  }
 }
 
 .tabular {

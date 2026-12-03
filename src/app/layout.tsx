@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${jakarta.variable} ${geistMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${bricolage.variable} ${jakarta.variable} ${geistMono.variable}`}>
       <body className="min-h-[100dvh]">{children}</body>
     </html>
   );

@@ -7,8 +7,12 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
+  LabelList,
   Line,
   LineChart,
+  Pie,
+  PieChart,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -29,7 +33,7 @@ export interface SeriesPoint {
   scans: number;
 }
 
-const axisTick = { fill: "var(--muted)", fontSize: 12 };
+const axisTick = { fill: "var(--muted)", fontSize: 11.5 };
 const fmtDate = (bucket: "day" | "week") => (d: string) => fmt(new Date(d), bucket === "week" ? "d MMM" : "d MMM");
 
 function TipShell({ title, rows }: { title: string; rows: { label: string; value: string; color?: string }[] }) {
@@ -69,12 +73,12 @@ function Legend({ items }: { items: { label: string; color: string; dashed?: boo
 /** Reviews per bucket, single series (title names it, so no legend). */
 export function ReviewsOverTime({ data, bucket }: { data: SeriesPoint[]; bucket: "day" | "week" }) {
   return (
-    <div className="h-64 w-full">
+    <div className="h-full min-h-64 w-full">
       <ResponsiveContainer>
         <AreaChart data={data} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
           <defs>
             <linearGradient id="rv-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--viz-pos)" stopOpacity={0.22} />
+              <stop offset="0%" stopColor="var(--viz-pos)" stopOpacity={0.14} />
               <stop offset="100%" stopColor="var(--viz-pos)" stopOpacity={0} />
             </linearGradient>
           </defs>
@@ -147,8 +151,9 @@ export function SentimentTrend({ data, bucket }: { data: SeriesPoint[]; bucket: 
                 stackId="s"
                 fill={i.color}
                 stroke="var(--canvas)"
-                strokeWidth={1}
-                radius={idx === items.length - 1 ? [3, 3, 0, 0] : 0}
+                strokeWidth={2}
+                maxBarSize={24}
+                radius={idx === items.length - 1 ? [4, 4, 0, 0] : 0}
               />
             ))}
           </BarChart>
@@ -307,6 +312,199 @@ export function TopicTrend({ data, topics }: { data: Record<string, string | num
           </LineChart>
         </ResponsiveContainer>
       </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- KPI sparkline */
+
+/** Tiny trend line for a stat tile. No axes; the tile's number is the headline. */
+export function Sparkline({
+  data,
+  dataKey,
+  color = "var(--viz-pos)",
+}: {
+  data: SeriesPoint[];
+  dataKey: "reviews" | "avg_rating" | "scans";
+  color?: string;
+}) {
+  const id = `spark-${dataKey}`;
+  return (
+    <div className="h-9 w-full" aria-hidden>
+      <ResponsiveContainer>
+        <AreaChart data={data} margin={{ top: 3, right: 2, left: 2, bottom: 1 }}>
+          <defs>
+            <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={color} stopOpacity={0.14} />
+              <stop offset="100%" stopColor={color} stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <YAxis hide domain={dataKey === "avg_rating" ? [1, 5] : [0, "auto"]} />
+          <Area
+            type="monotone"
+            dataKey={dataKey}
+            stroke={color}
+            strokeWidth={1.75}
+            fill={`url(#${id})`}
+            connectNulls
+            dot={false}
+            isAnimationActive={false}
+          />
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Sentiment donut */
+
+/** Share of positive / neutral / negative reviews. Diverging roles; 2px surface gap between slices. */
+export function SentimentDonut({ positive, neutral, negative }: { positive: number; neutral: number; negative: number }) {
+  const total = positive + neutral + negative;
+  const items = [
+    { key: "positive", label: "Positive", value: positive, color: "var(--viz-pos)" },
+    { key: "neutral", label: "Neutral", value: neutral, color: "var(--viz-mid)" },
+    { key: "negative", label: "Negative", value: negative, color: "var(--viz-neg)" },
+  ];
+  const pct = (n: number) => (total ? Math.round((n / total) * 100) : 0);
+  return (
+    <div className="flex flex-col items-center gap-6">
+      <div className="relative size-44 shrink-0">
+        <ResponsiveContainer>
+          <PieChart>
+            <Tooltip
+              content={({ active, payload }: TipProps) => {
+                if (!active || !payload?.length) return null;
+                const it = payload[0].payload as (typeof items)[number];
+                return <TipShell title={it.label} rows={[{ label: "Reviews", value: `${it.value} (${pct(it.value)}%)`, color: it.color }]} />;
+              }}
+            />
+            <Pie
+              data={items}
+              dataKey="value"
+              nameKey="label"
+              innerRadius="72%"
+              outerRadius="100%"
+              startAngle={90}
+              endAngle={-270}
+              stroke="var(--canvas)"
+              strokeWidth={2}
+              isAnimationActive={false}
+            >
+              {items.map((it) => (
+                <Cell key={it.key} fill={it.color} />
+              ))}
+            </Pie>
+          </PieChart>
+        </ResponsiveContainer>
+        <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
+          <div>
+            <p className="text-[26px] font-semibold leading-none tracking-tight text-ink tabular">{pct(positive)}%</p>
+            <p className="mt-1 text-[11.5px] text-muted">positive</p>
+          </div>
+        </div>
+      </div>
+      <ul className="flex w-full flex-col divide-y divide-line text-[13px]">
+        {items.map((it) => (
+          <li key={it.key} className="flex items-center justify-between gap-3 py-2">
+            <span className="inline-flex items-center gap-2 text-ink-2">
+              <span className="size-2.5 rounded-[3px]" style={{ background: it.color }} aria-hidden />
+              {it.label}
+            </span>
+            <span className="whitespace-nowrap font-mono text-ink tabular">
+              {it.value} <span className="text-muted">· {pct(it.value)}%</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Rating distribution */
+
+const ratingColor = (r: number) => (r >= 4 ? "var(--viz-pos)" : r === 3 ? "var(--viz-mid)" : "var(--viz-neg)");
+
+/** One column per star value, colored by polarity (1-2 negative, 3 neutral, 4-5 positive). */
+export function RatingDistribution({ data }: { data: { rating: number; count: number }[] }) {
+  const total = data.reduce((s, d) => s + d.count, 0) || 1;
+  const rows = [...data].sort((a, b) => a.rating - b.rating).map((d) => ({ ...d, label: `${d.rating}★` }));
+  return (
+    <div className="h-full min-h-52 w-full">
+      <ResponsiveContainer>
+        <BarChart data={rows} margin={{ top: 18, right: 4, left: 4, bottom: 0 }} barCategoryGap="22%">
+          <CartesianGrid stroke="var(--viz-grid)" vertical={false} />
+          <XAxis dataKey="label" tick={{ fill: "var(--ink-2)", fontSize: 12 }} tickLine={false} axisLine={false} />
+          <YAxis hide allowDecimals={false} />
+          <Tooltip
+            cursor={{ fill: "var(--surface-2)", opacity: 0.6 }}
+            content={({ active, payload }: TipProps) => {
+              if (!active || !payload?.length) return null;
+              const d = payload[0].payload as (typeof rows)[number];
+              return (
+                <TipShell
+                  title={`${d.rating} star${d.rating === 1 ? "" : "s"}`}
+                  rows={[{ label: "Reviews", value: `${d.count} (${Math.round((d.count / total) * 100)}%)`, color: ratingColor(d.rating) }]}
+                />
+              );
+            }}
+          />
+          <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={36} isAnimationActive={false}>
+            {rows.map((d) => (
+              <Cell key={d.rating} fill={ratingColor(d.rating)} />
+            ))}
+            <LabelList
+              dataKey="count"
+              position="top"
+              offset={6}
+              style={{ fill: "var(--ink-2)", fontSize: 11.5, fontFamily: "var(--font-mono)" }}
+            />
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Average rating trend */
+
+/** Average star rating per bucket on a fixed 1-5 scale, with the period average as a reference. */
+export function AvgRatingTrend({ data, bucket, average }: { data: SeriesPoint[]; bucket: "day" | "week"; average: number | null }) {
+  return (
+    <div className="h-full min-h-52 w-full">
+      <ResponsiveContainer>
+        <LineChart data={data} margin={{ top: 8, right: 8, left: -26, bottom: 0 }}>
+          <CartesianGrid stroke="var(--viz-grid)" vertical={false} />
+          <XAxis dataKey="date" tickFormatter={fmtDate(bucket)} tick={axisTick} tickLine={false} axisLine={false} minTickGap={28} />
+          <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} tick={axisTick} tickLine={false} axisLine={false} />
+          {average !== null && <ReferenceLine y={average} stroke="var(--line-strong)" />}
+          <Tooltip
+            cursor={{ stroke: "var(--line-strong)", strokeWidth: 1 }}
+            content={({ active, payload }: TipProps) => {
+              if (!active || !payload?.length) return null;
+              const p = payload[0].payload as SeriesPoint;
+              return (
+                <TipShell
+                  title={fmt(new Date(p.date), bucket === "week" ? "'Week of' d MMM" : "EEE, d MMM")}
+                  rows={[
+                    { label: "Avg rating", value: p.avg_rating ? p.avg_rating.toFixed(2) : "-", color: "var(--viz-pos)" },
+                    { label: "Reviews", value: String(p.reviews) },
+                  ]}
+                />
+              );
+            }}
+          />
+          <Line
+            type="monotone"
+            dataKey="avg_rating"
+            stroke="var(--viz-pos)"
+            strokeWidth={2}
+            connectNulls
+            dot={false}
+            activeDot={{ r: 4.5, stroke: "var(--canvas)", strokeWidth: 2 }}
+          />
+        </LineChart>
+      </ResponsiveContainer>
     </div>
   );
 }

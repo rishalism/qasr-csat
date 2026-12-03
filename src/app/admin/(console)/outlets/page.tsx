@@ -63,7 +63,7 @@ async function Outlets() {
                   <div className="mt-5 flex items-end gap-6">
                     <div>
                       <p className="text-[12px] text-muted">Avg rating, 30 days</p>
-                      <p className="font-display text-[30px] font-bold leading-none tracking-tight tabular">
+                      <p className="text-[24px] font-semibold leading-none tracking-tight tabular">
                         {s?.avg_rating_30d?.toFixed(2) ?? "-"}
                         <span className="ml-0.5 text-[18px] text-star">★</span>
                       </p>

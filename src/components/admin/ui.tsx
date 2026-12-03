@@ -43,7 +43,7 @@ export function LinkButton({
 export function Card({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
-      className={cn("rounded-xl border border-line bg-canvas shadow-[0_1px_2px_rgb(var(--shadow-tint)/0.04)]", className)}
+      className={cn("rounded-xl border border-line bg-canvas", className)}
       {...props}
     />
   );
@@ -53,8 +53,8 @@ export function CardHeader({ title, description, action }: { title: ReactNode; d
   return (
     <div className="flex items-start justify-between gap-4 px-5 pt-4">
       <div className="min-w-0">
-        <h2 className="text-[14.5px] font-semibold text-ink">{title}</h2>
-        {description && <p className="mt-0.5 text-[13px] text-muted">{description}</p>}
+        <h2 className="text-[14px] font-semibold text-ink">{title}</h2>
+        {description && <p className="mt-0.5 text-[12.5px] text-muted">{description}</p>}
       </div>
       {action}
     </div>
@@ -73,7 +73,7 @@ export function PageHeader({
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
-        <h1 className="font-display text-[28px] font-bold leading-tight tracking-tight text-ink">{title}</h1>
+        <h1 className="text-[22px] font-semibold leading-tight tracking-tight text-ink">{title}</h1>
         {description && <p className="mt-1 max-w-[65ch] text-[14px] text-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -128,7 +128,7 @@ export function Select({ className, ...props }: ComponentProps<"select">) {
       className={cn(
         inputCls,
         "appearance-none bg-[length:16px] bg-[right_10px_center] bg-no-repeat pr-8",
-        "bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%235d6a85%22 stroke-width=%222%22><path d=%22m6 9 6 6 6-6%22/></svg>')]",
+        "bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2371717a%22 stroke-width=%222%22><path d=%22m6 9 6 6 6-6%22/></svg>')]",
         className,
       )}
       {...props}

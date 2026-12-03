@@ -13,7 +13,7 @@ export default function LoginPage() {
           <Logo />
         </div>
         <Card className="p-6">
-          <h1 className="font-display text-[22px] font-bold tracking-tight">Sign in to the console</h1>
+          <h1 className="text-[22px] font-semibold tracking-tight">Sign in to the console</h1>
           <p className="mt-1 text-[13.5px] text-muted">Reviews, outlets and insights for the Qasar Laban team.</p>
           <Suspense>
             <LoginForm />

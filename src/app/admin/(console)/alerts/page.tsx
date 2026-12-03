@@ -101,15 +101,15 @@ async function Alerts() {
       <div className="grid grid-cols-3 gap-3">
         <Card className="px-4 py-3.5">
           <p className="text-[12.5px] text-muted">Needs action</p>
-          <p className="mt-1 font-display text-[26px] font-bold tabular">{needsAction.length}</p>
+          <p className="mt-1 text-[24px] font-semibold tabular">{needsAction.length}</p>
         </Card>
         <Card className="px-4 py-3.5">
           <p className="text-[12.5px] text-muted">Overdue (3+ days)</p>
-          <p className={`mt-1 font-display text-[26px] font-bold tabular ${overdue ? "text-bad" : ""}`}>{overdue}</p>
+          <p className={`mt-1 text-[24px] font-semibold tabular ${overdue ? "text-bad" : ""}`}>{overdue}</p>
         </Card>
         <Card className="px-4 py-3.5">
           <p className="text-[12.5px] text-muted">In progress</p>
-          <p className="mt-1 font-display text-[26px] font-bold tabular">{inProgress.length}</p>
+          <p className="mt-1 text-[24px] font-semibold tabular">{inProgress.length}</p>
         </Card>
       </div>
 

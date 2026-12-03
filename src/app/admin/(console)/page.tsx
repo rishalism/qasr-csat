@@ -10,7 +10,18 @@ import { PLACEMENT_LABEL, type Placement } from "@/lib/types";
 import { TOPIC_LABEL } from "@/lib/sentiment/lexicon";
 import { Card, CardHeader, EmptyState, PageHeader, Skeleton, Stars } from "@/components/admin/ui";
 import { FilterBar } from "@/components/admin/filter-bar";
-import { ProductFeedback, ReviewsOverTime, ScansVsReviews, SentimentTrend, type ProductRow, type SeriesPoint } from "@/components/admin/charts";
+import {
+  AvgRatingTrend,
+  ProductFeedback,
+  RatingDistribution,
+  ReviewsOverTime,
+  ScansVsReviews,
+  SentimentDonut,
+  SentimentTrend,
+  Sparkline,
+  type ProductRow,
+  type SeriesPoint,
+} from "@/components/admin/charts";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Dashboard" };
@@ -96,8 +107,12 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
   const complaints = [...complaintCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
   const complaintMax = complaints[0]?.[1] ?? 1;
 
-  const totalDist = stats.distribution.reduce((s, d) => s + d.count, 0) || 1;
+  const sentiment = stats.series.reduce(
+    (acc, s) => ({ positive: acc.positive + s.positive, neutral: acc.neutral + s.neutral, negative: acc.negative + s.negative }),
+    { positive: 0, neutral: 0, negative: 0 },
+  );
   const conversion = stats.total_scans ? Math.round((k.total / stats.total_scans) * 100) : null;
+  const share = (n: number) => (k.total ? n / k.total : 0);
   const firstName = staff.fullName.split(" ")[0];
 
   return (
@@ -126,19 +141,55 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
       ) : (
         <>
           <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-            <Kpi label="Total reviews" value={k.total} prev={p.total} />
-            <Kpi label="Average rating" value={k.avg_rating ?? 0} prev={p.avg_rating ?? 0} decimals={2} suffix="★" />
-            <Kpi label="Customers" value={k.customers} prev={p.customers} />
-            <Kpi label="5-star reviews" value={k.five_star} prev={p.five_star} />
-            <Kpi label="Negative (1-2★)" value={k.negative} prev={p.negative} invert />
-            <Kpi label="Active outlets" value={stats.active_outlets} />
+            <Kpi label="Total reviews" value={k.total} prev={p.total}>
+              <Sparkline data={stats.series} dataKey="reviews" />
+            </Kpi>
+            <Kpi label="Average rating" value={k.avg_rating ?? 0} prev={p.avg_rating ?? 0} decimals={2} suffix="★">
+              <Sparkline data={stats.series} dataKey="avg_rating" />
+            </Kpi>
+            <Kpi label="QR scans" value={stats.total_scans} note={conversion === null ? undefined : `${conversion}% left a review`}>
+              <Sparkline data={stats.series} dataKey="scans" color="var(--viz-alt)" />
+            </Kpi>
+            <Kpi label="Customers" value={k.customers} prev={p.customers}>
+              <ShareBar label={`${(k.total / Math.max(k.customers, 1)).toFixed(1)} reviews each`} />
+            </Kpi>
+            <Kpi label="5-star reviews" value={k.five_star} prev={p.five_star}>
+              <ShareBar value={share(k.five_star)} color="var(--viz-pos)" label={`${Math.round(share(k.five_star) * 100)}% of reviews`} />
+            </Kpi>
+            <Kpi label="Negative (1-2★)" value={k.negative} prev={p.negative} invert>
+              <ShareBar value={share(k.negative)} color="var(--viz-neg)" label={`${Math.round(share(k.negative) * 100)}% of reviews`} />
+            </Kpi>
           </section>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <Card className="lg:col-span-8">
+            <Card className="flex flex-col lg:col-span-8">
               <CardHeader title="Reviews over time" description={`Per ${stats.bucket}, ${k.total} reviews in this period`} />
-              <div className="px-2 pb-3 pt-2">
+              <div className="flex-1 px-2 pb-3 pt-3">
                 <ReviewsOverTime data={stats.series} bucket={stats.bucket} />
+              </div>
+            </Card>
+
+            <Card className="lg:col-span-4">
+              <CardHeader title="Sentiment" description="Rule-based sentiment of each review" />
+              <div className="px-5 pb-4 pt-5">
+                <SentimentDonut {...sentiment} />
+              </div>
+            </Card>
+
+            <Card className="flex flex-col lg:col-span-4">
+              <CardHeader title="Rating distribution" description="Reviews by star rating" />
+              <div className="flex-1 px-3 pb-3 pt-2">
+                <RatingDistribution data={stats.distribution} />
+              </div>
+            </Card>
+
+            <Card className="flex flex-col lg:col-span-4">
+              <CardHeader
+                title="Average rating"
+                description={k.avg_rating ? `Per ${stats.bucket}; line marks the ${k.avg_rating.toFixed(2)} period average` : `Per ${stats.bucket}`}
+              />
+              <div className="flex-1 px-2 pb-3 pt-3">
+                <AvgRatingTrend data={stats.series} bucket={stats.bucket} average={k.avg_rating} />
               </div>
             </Card>
 
@@ -147,7 +198,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
                 title="Needs attention"
                 description={`${k.unresolved_negative ?? 0} unresolved negative in this period`}
                 action={
-                  <Link href="/admin/reviews?rating=neg&status=open" className="text-[13px] font-semibold text-brand hover:underline">
+                  <Link href="/admin/reviews?rating=neg&status=open" className="text-[13px] font-medium text-brand hover:underline">
                     View all
                   </Link>
                 }
@@ -155,19 +206,16 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
               {(attention ?? []).length === 0 ? (
                 <EmptyState icon={<CheckCircleIcon size={22} weight="fill" />} title="All caught up" body="No unresolved 1-2 star reviews." />
               ) : (
-                <ul className="mt-2 flex flex-col px-2 pb-2">
-                  {(attention ?? []).map((r) => (
+                <ul className="mt-2 flex flex-col divide-y divide-line px-5 pb-2">
+                  {(attention ?? []).slice(0, 4).map((r) => (
                     <li key={r.id}>
-                      <Link
-                        href={`/admin/reviews/${r.id}`}
-                        className="flex flex-col gap-1 rounded-lg px-3 py-2.5 transition-colors hover:bg-surface"
-                      >
+                      <Link href={`/admin/reviews/${r.id}`} className="group flex flex-col gap-0.5 py-2.5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="truncate text-[13.5px] font-semibold text-ink">{r.customers?.name}</span>
-                          <Stars value={r.rating} size={12} />
+                          <span className="truncate text-[13px] font-medium text-ink group-hover:text-brand">{r.customers?.name}</span>
+                          <Stars value={r.rating} size={11} />
                         </div>
-                        <p className="line-clamp-1 text-[13px] text-ink-2">{r.comment ?? "No comment left"}</p>
-                        <p className="text-[12px] text-muted">
+                        <p className="line-clamp-1 text-[12.5px] text-ink-2">{r.comment ?? "No comment left"}</p>
+                        <p className="text-[11.5px] text-muted">
                           {r.outlets?.name} · {formatDistanceToNowStrict(new Date(r.created_at), { addSuffix: true })}
                         </p>
                       </Link>
@@ -177,59 +225,35 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
               )}
             </Card>
 
-            <Card className="lg:col-span-4">
-              <CardHeader title="Rating distribution" />
-              <ul className="flex flex-col gap-2.5 px-5 pb-5 pt-4">
-                {[...stats.distribution].reverse().map((d) => {
-                  const pct = Math.round((d.count / totalDist) * 100);
-                  const color = d.rating >= 4 ? "var(--viz-pos)" : d.rating === 3 ? "var(--viz-mid)" : "var(--viz-neg)";
-                  return (
-                    <li key={d.rating} className="grid grid-cols-[2.5rem_1fr_4.5rem] items-center gap-3 text-[13px]">
-                      <span className="font-semibold text-ink-2">{d.rating} ★</span>
-                      <span className="h-2.5">
-                        <span
-                          className="block h-full rounded-r-[4px]"
-                          style={{ width: `${Math.max(pct, d.count ? 2 : 0)}%`, background: color }}
-                        />
-                      </span>
-                      <span className="text-right font-mono text-ink tabular">
-                        {d.count} <span className="text-muted">({pct}%)</span>
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </Card>
-
             <Card className="lg:col-span-8">
-              <CardHeader title="Outlet performance" description="Ranked by average rating" />
+              <CardHeader
+                title="Outlet performance"
+                description={`Ranked by average rating · ${stats.active_outlets} active outlet${stats.active_outlets === 1 ? "" : "s"}`}
+              />
               <div className="overflow-x-auto px-5 pb-4 pt-3">
-                <table className="w-full min-w-[520px] text-[13.5px]">
+                <table className="w-full min-w-[520px] text-[13px]">
                   <thead>
-                    <tr className="text-left text-[12px] font-semibold text-muted">
-                      <th className="pb-2 font-semibold">Outlet</th>
-                      <th className="pb-2 font-semibold">Avg rating</th>
-                      <th className="pb-2 text-right font-semibold">Reviews</th>
-                      <th className="pb-2 text-right font-semibold">5★</th>
-                      <th className="pb-2 text-right font-semibold">Negative</th>
+                    <tr className="text-left text-[11.5px] font-medium text-muted">
+                      <th className="pb-2 font-medium">Outlet</th>
+                      <th className="pb-2 font-medium">Avg rating</th>
+                      <th className="pb-2 text-right font-medium">Reviews</th>
+                      <th className="pb-2 text-right font-medium">5★</th>
+                      <th className="pb-2 text-right font-medium">Negative</th>
                     </tr>
                   </thead>
                   <tbody>
                     {stats.outlets.map((o) => (
                       <tr key={o.id} className="border-t border-line">
                         <td className="py-2.5 pr-3">
-                          <Link href={`/admin/outlets/${o.id}`} className="font-semibold text-ink hover:text-brand">
+                          <Link href={`/admin/outlets/${o.id}`} className="font-medium text-ink hover:text-brand">
                             {o.name}
                           </Link>
                         </td>
                         <td className="py-2.5 pr-3">
                           <div className="flex items-center gap-2.5">
-                            <span className="w-9 font-mono font-semibold tabular">{o.avg_rating?.toFixed(2) ?? "-"}</span>
-                            <span className="h-2 w-28">
-                              <span
-                                className="block h-full rounded-r-[4px] bg-viz-pos"
-                                style={{ width: `${((o.avg_rating ?? 0) / 5) * 100}%` }}
-                              />
+                            <span className="w-9 font-mono tabular">{o.avg_rating?.toFixed(2) ?? "-"}</span>
+                            <span className="h-1.5 w-28 overflow-hidden rounded-full bg-surface-2">
+                              <span className="block h-full rounded-full bg-viz-pos" style={{ width: `${((o.avg_rating ?? 0) / 5) * 100}%` }} />
                             </span>
                           </div>
                         </td>
@@ -237,9 +261,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
                         <td className="py-2.5 text-right font-mono tabular">{o.five_star}</td>
                         <td className={cn("py-2.5 text-right font-mono tabular", o.negative > 0 && "text-bad")}>
                           {o.negative}
-                          <span className="ml-1 text-muted">
-                            ({o.reviews ? Math.round((o.negative / o.reviews) * 100) : 0}%)
-                          </span>
+                          <span className="ml-1 text-muted">({o.reviews ? Math.round((o.negative / o.reviews) * 100) : 0}%)</span>
                         </td>
                       </tr>
                     ))}
@@ -248,8 +270,35 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
               </div>
             </Card>
 
+            <Card className="lg:col-span-4">
+              <CardHeader title="Rating by QR placement" description="Average stars where the code was scanned" />
+              <div className="px-5 pb-5 pt-4">
+                {stats.placements.length ? (
+                  <ul className="flex flex-col gap-3 pt-1">
+                    {[...stats.placements]
+                      .sort((x, y) => y.avg_rating - x.avg_rating)
+                      .map((pl) => (
+                        <li
+                          key={pl.placement}
+                          className="grid grid-cols-[8.5rem_1fr_2.75rem] items-center gap-3 text-[13px]"
+                          title={`${pl.reviews} reviews`}
+                        >
+                          <span className="truncate text-ink-2">{PLACEMENT_LABEL[pl.placement]}</span>
+                          <span className="h-2 overflow-hidden rounded-full bg-surface-2">
+                            <span className="block h-full rounded-full bg-viz-pos" style={{ width: `${(pl.avg_rating / 5) * 100}%` }} />
+                          </span>
+                          <span className="text-right font-mono text-ink tabular">{pl.avg_rating.toFixed(2)}</span>
+                        </li>
+                      ))}
+                  </ul>
+                ) : (
+                  <EmptyState title="No placement data yet" />
+                )}
+              </div>
+            </Card>
+
             <Card className="lg:col-span-6">
-              <CardHeader title="Positive vs negative feedback" description="Rule-based sentiment of each review" />
+              <CardHeader title="Positive vs negative feedback" description={`Sentiment per ${stats.bucket}`} />
               <div className="px-4 pb-3 pt-3">
                 <SentimentTrend data={stats.series} bucket={stats.bucket} />
               </div>
@@ -258,11 +307,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
             <Card className="lg:col-span-6">
               <CardHeader
                 title="QR scans vs reviews"
-                description={
-                  conversion === null
-                    ? "No scans recorded"
-                    : `${stats.total_scans} scans, ${conversion}% turned into a review`
-                }
+                description={conversion === null ? "No scans recorded" : `${stats.total_scans} scans, ${conversion}% turned into a review`}
               />
               <div className="px-4 pb-3 pt-3">
                 <ScansVsReviews data={stats.series} bucket={stats.bucket} />
@@ -283,12 +328,12 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
             <Card className="lg:col-span-5">
               <CardHeader title="Recurring complaints" description="Topics in 1-3 star reviews" />
               {complaints.length ? (
-                <ul className="flex flex-col gap-2.5 px-5 pb-4 pt-4">
+                <ul className="flex flex-col gap-3 px-5 pb-5 pt-4">
                   {complaints.map(([topic, n]) => (
-                    <li key={topic} className="grid grid-cols-[7.5rem_1fr_2.5rem] items-center gap-3 text-[13px]">
-                      <span className="truncate font-medium text-ink-2">{TOPIC_LABEL[topic] ?? topic}</span>
-                      <span className="h-2.5">
-                        <span className="block h-full rounded-r-[4px] bg-viz-neg" style={{ width: `${(n / complaintMax) * 100}%` }} />
+                    <li key={topic} className="grid grid-cols-[7.5rem_1fr_2rem] items-center gap-3 text-[13px]">
+                      <span className="truncate text-ink-2">{TOPIC_LABEL[topic] ?? topic}</span>
+                      <span className="h-2 overflow-hidden rounded-full bg-surface-2">
+                        <span className="block h-full rounded-full bg-viz-neg" style={{ width: `${(n / complaintMax) * 100}%` }} />
                       </span>
                       <span className="text-right font-mono text-ink tabular">{n}</span>
                     </li>
@@ -297,19 +342,6 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
               ) : (
                 <EmptyState title="No complaints in this period" />
               )}
-              <div className="mx-5 mb-5 mt-1 border-t border-line pt-4">
-                <p className="mb-2 text-[12px] font-semibold text-muted">By QR placement</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {stats.placements.map((pl) => (
-                    <div key={pl.placement} className="rounded-lg bg-surface px-3 py-2">
-                      <p className="text-[12px] text-muted">{PLACEMENT_LABEL[pl.placement]}</p>
-                      <p className="font-mono text-[14px] font-semibold text-ink tabular">
-                        {pl.avg_rating.toFixed(2)}★ <span className="text-[12px] font-normal text-muted">· {pl.reviews}</span>
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
             </Card>
           </div>
         </>
@@ -325,6 +357,8 @@ function Kpi({
   decimals = 0,
   suffix,
   invert,
+  note,
+  children,
 }: {
   label: string;
   value: number;
@@ -332,37 +366,57 @@ function Kpi({
   decimals?: number;
   suffix?: string;
   invert?: boolean;
+  note?: string;
+  children?: React.ReactNode;
 }) {
   const delta = prev === undefined ? null : value - prev;
   const up = delta !== null && delta > 0;
   const good = delta === null || delta === 0 ? null : invert ? !up : up;
   return (
-    <Card className="px-4 py-3.5">
-      <p className="text-[12.5px] font-medium text-muted">{label}</p>
-      <p className="mt-1 font-display text-[28px] font-bold leading-none tracking-tight text-ink tabular">
-        {value.toFixed(decimals)}
-        {suffix && <span className="ml-0.5 text-[18px] text-star">{suffix}</span>}
-      </p>
-      {delta !== null && (
-        <p
-          className={cn(
-            "mt-2 inline-flex items-center gap-0.5 text-[12px] font-semibold",
-            good === null ? "text-muted" : good ? "text-good" : "text-bad",
-          )}
-        >
-          {delta === 0 ? (
-            <ArrowRightIcon size={12} weight="bold" />
-          ) : up ? (
-            <ArrowUpRightIcon size={12} weight="bold" />
-          ) : (
-            <ArrowDownRightIcon size={12} weight="bold" />
-          )}
-          {delta > 0 ? "+" : ""}
-          {delta.toFixed(decimals)}
-          <span className="ml-1 font-normal text-muted">vs prev.</span>
+    <Card className="flex flex-col px-4 pb-3 pt-3.5">
+      <p className="text-[12.5px] text-muted">{label}</p>
+      <div className="mt-1.5 flex items-baseline justify-between gap-2">
+        <p className="text-[24px] font-semibold leading-none tracking-tight text-ink tabular">
+          {value.toFixed(decimals)}
+          {suffix && <span className="ml-0.5 text-[15px] text-star">{suffix}</span>}
         </p>
-      )}
+        {delta !== null && (
+          <span
+            className={cn(
+              "inline-flex items-center gap-0.5 text-[11.5px] font-medium tabular",
+              good === null ? "text-muted" : good ? "text-good" : "text-bad",
+            )}
+            title="Change vs previous period"
+          >
+            {delta === 0 ? (
+              <ArrowRightIcon size={11} weight="bold" />
+            ) : up ? (
+              <ArrowUpRightIcon size={11} weight="bold" />
+            ) : (
+              <ArrowDownRightIcon size={11} weight="bold" />
+            )}
+            {delta > 0 ? "+" : ""}
+            {delta.toFixed(decimals)}
+          </span>
+        )}
+      </div>
+      {note && <p className="mt-1 text-[11.5px] text-muted">{note}</p>}
+      <div className="mt-auto pt-3">{children}</div>
     </Card>
+  );
+}
+
+/** Part-of-whole meter for a KPI tile; omit `value` for a caption only. */
+function ShareBar({ value, color, label }: { value?: number; color?: string; label: string }) {
+  return (
+    <div className="flex h-9 flex-col justify-end gap-1.5">
+      {value !== undefined && (
+        <span className="block h-1.5 overflow-hidden rounded-full bg-surface-2">
+          <span className="block h-full rounded-full" style={{ width: `${Math.round(value * 100)}%`, background: color }} />
+        </span>
+      )}
+      <p className="text-[11.5px] text-muted">{label}</p>
+    </div>
   );
 }
 
@@ -378,7 +432,7 @@ function DashboardSkeleton() {
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton key={i} className="h-[98px] rounded-xl" />
+          <Skeleton key={i} className="h-[124px] rounded-xl" />
         ))}
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
