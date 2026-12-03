@@ -46,7 +46,7 @@ export function AccountForms({
           <label className="flex items-center justify-between gap-3 rounded-lg bg-surface px-3 py-2.5 text-[13.5px]">
             <span>
               <span className="font-semibold">Email me about 1-2★ reviews</span>
-              <span className="block text-[12px] text-muted">Sent to {email} for the outlets you can see</span>
+              <span className="block text-[12px] text-muted">Sent to {email} for the outlets you can see. Other addresses can be added in Settings.</span>
             </span>
             <Toggle label="Email alerts" checked={form.notify_email} onCheckedChange={(v) => setForm({ ...form, notify_email: v })} />
           </label>

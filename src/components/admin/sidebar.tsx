@@ -9,6 +9,7 @@ import {
   ChatsCircleIcon,
   CookieIcon,
   FileTextIcon,
+  GearSixIcon,
   LightbulbIcon,
   ListChecksIcon,
   ListIcon,
@@ -51,6 +52,7 @@ const NAV: { title: string; items: NavItem[] }[] = [
       { href: "/admin/questions", label: "Questions", Icon: ListChecksIcon, roles: ["super_admin"] },
       { href: "/admin/products", label: "Products", Icon: CookieIcon, roles: ["super_admin", "manager"] },
       { href: "/admin/team", label: "Team", Icon: UserGearIcon, roles: ["super_admin"] },
+      { href: "/admin/settings", label: "Settings", Icon: GearSixIcon },
     ],
   },
 ];

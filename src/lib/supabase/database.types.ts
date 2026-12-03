@@ -23,7 +23,33 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "alerts": {
+            "alert_recipients": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"email": string,"id": string,"outlet_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"email": string,"id"?: string,"outlet_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"email"?: string,"id"?: string,"outlet_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alert_recipients_outlet_id_fkey"
+      columns: ["outlet_id"]
+isOneToOne: false
+      referencedRelation: "outlet_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alert_recipients_outlet_id_fkey"
+      columns: ["outlet_id"]
+isOneToOne: false
+      referencedRelation: "outlets"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"alerts": {
                   Row: {
                     "acknowledged_at": string | null,"acknowledged_by": string | null,"created_at": string,"id": string,"kind": string,"notified_at": string | null,"notified_count": number,"outlet_id": string,"review_id": string
                   }
