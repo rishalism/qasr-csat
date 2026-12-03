@@ -10,7 +10,7 @@ export async function toXlsx<T>(
   meta?: { title?: string; subtitle?: string },
 ): Promise<Uint8Array> {
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Qasar Laban Feedback";
+  wb.creator = "Qasr Laban Feedback";
   wb.created = new Date();
   const ws = wb.addWorksheet(sheet.slice(0, 31), { views: [{ state: "frozen", ySplit: meta?.title ? 3 : 1 }] });
 

@@ -2,9 +2,9 @@
 export const RATING_REACTIONS = [
   { emoji: "😞", label: "Not good", tone: "#64748b" },
   { emoji: "😕", label: "Could be better", tone: "#64748b" },
-  { emoji: "🙂", label: "It was okay", tone: "#1a4bd1" },
-  { emoji: "😋", label: "Really good", tone: "#1a4bd1" },
-  { emoji: "🤩", label: "Absolutely loved it", tone: "#1a4bd1" },
+  { emoji: "🙂", label: "It was okay", tone: "#000ade" },
+  { emoji: "😋", label: "Really good", tone: "#000ade" },
+  { emoji: "🤩", label: "Absolutely loved it", tone: "#000ade" },
 ] as const;
 
 export const COPY = {

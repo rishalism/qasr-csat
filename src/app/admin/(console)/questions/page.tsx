@@ -5,7 +5,7 @@ import { requireRole } from "@/lib/auth/session";
 import { questionsForOutlet } from "@/lib/questions/engine";
 import { t, type I18nText, type Question } from "@/lib/types";
 import { PageHeader, PageSkeleton } from "@/components/admin/ui";
-import { cn } from "@/lib/utils";
+import { cn, shortOutletName } from "@/lib/utils";
 import { QuestionBuilder } from "./builder";
 
 export const metadata = { title: "Questions" };
@@ -58,7 +58,7 @@ async function Questions({ searchParams }: { searchParams: PageProps<"/admin/que
                 active ? "border-brand text-brand-deep" : "border-transparent text-muted hover:text-ink",
               )}
             >
-              {tab.name.replace("Qasar Laban ", "")}
+              {shortOutletName(tab.name)}
               <span className="rounded-full bg-surface-2 px-1.5 font-mono text-[11px] text-ink-2 tabular">{n}</span>
             </Link>
           );

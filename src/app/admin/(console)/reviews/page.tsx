@@ -11,7 +11,7 @@ import { PLACEMENT_LABEL, STATUS_LABEL, type ReviewStatus, type Sentiment } from
 import { Badge, Card, EmptyState, LinkButton, PageHeader, PageSkeleton, Select, Stars, inputCls } from "@/components/admin/ui";
 import { FilterBar } from "@/components/admin/filter-bar";
 import { sentimentTone, statusTone } from "@/components/admin/tones";
-import { cn } from "@/lib/utils";
+import { cn, shortOutletName } from "@/lib/utils";
 
 export const metadata = { title: "Reviews" };
 const PAGE_SIZE = 25;
@@ -201,7 +201,7 @@ async function Reviews({ searchParams }: { searchParams: PageProps<"/admin/revie
                       </p>
                     </td>
                     <td className="px-3 py-3">
-                      <p className="text-ink">{r.outlets?.name.replace("Qasar Laban ", "")}</p>
+                      <p className="text-ink">{shortOutletName(r.outlets?.name)}</p>
                       <p className="text-[12px] text-muted">{PLACEMENT_LABEL[r.placement]}</p>
                     </td>
                     <td className="px-3 py-3">

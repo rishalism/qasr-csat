@@ -7,8 +7,8 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakart
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Qasar Laban", template: "%s | Qasar Laban" },
-  description: "Tell Qasar Laban how your dessert tasted.",
+  title: { default: "Qasr Laban", template: "%s | Qasr Laban" },
+  description: "Tell Qasr Laban how your dessert tasted.",
   robots: { index: false, follow: false },
 };
 

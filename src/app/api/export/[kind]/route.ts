@@ -34,7 +34,7 @@ export async function GET(req: Request, ctx: RouteContext<"/api/export/[kind]">)
   const rows = await def.load(db, filters, staff);
   const columns = def.columns(staff);
   const period = `${fmt(filters.from, "d MMM yyyy")} to ${fmt(filters.to, "d MMM yyyy")}`;
-  const name = slugify(`qasar-laban-${def.kind}-${outletName}-${fmt(filters.from, "yyyyMMdd")}-${fmt(filters.to, "yyyyMMdd")}`);
+  const name = slugify(`qasr-laban-${def.kind}-${outletName}-${fmt(filters.from, "yyyyMMdd")}-${fmt(filters.to, "yyyyMMdd")}`);
 
   const headers = (type: string) => ({
     "Content-Type": type,

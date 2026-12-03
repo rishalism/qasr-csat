@@ -1,6 +1,6 @@
-# Qasar Laban Feedback
+# Qasr Laban Feedback
 
-QR-driven customer feedback for Qasar Laban outlets, plus a management console.
+QR-driven customer feedback for Qasr Laban outlets, plus a management console.
 
 - **Customer flow** `/r/<qr-token>`: welcome, animated star rating, outlet-specific questions, name + mobile, thank you. Outlet and placement come from the QR code.
 - **Admin console** `/admin`: dashboard, insights, reviews, alerts, customers, reports, outlets, QR codes, questions, products, team, with role-based access.
@@ -80,7 +80,7 @@ Free-tier notes: Vercel Hobby is for non-commercial use, so move to Pro when the
 
 ## Brand assets still needed
 
-No verified Qasar Laban brand files were found publicly, so these are placeholders:
+No verified Qasr Laban brand files were found publicly, so these are placeholders:
 
 - Logo: `src/components/brand/logo.tsx` is a placeholder Q mark + wordmark. Swap in the official SVG.
 - Brand blue: `--brand`, `--brand-deep`, `--brand-soft` in `src/app/globals.css` (currently `#1a4bd1`).

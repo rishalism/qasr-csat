@@ -15,7 +15,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/qr/[id]/[format
     .maybeSingle();
   if (!qr) return new Response("Not found", { status: 404 });
 
-  const base = slugify(`${qr.outlets?.name ?? "qasar-laban"}-${qr.label ?? qr.placement}`);
+  const base = slugify(`${qr.outlets?.name ?? "qasr-laban"}-${qr.label ?? qr.placement}`);
   const headers = (type: string, ext: string) => ({
     "Content-Type": type,
     "Content-Disposition": `attachment; filename="${base}.${ext}"`,
@@ -26,7 +26,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/qr/[id]/[format
   if (format === "png") return new Response(new Uint8Array(await qrPng(qr.token)), { headers: headers("image/png", "png") });
   const pdf = await qrPrintCard({
     token: qr.token,
-    outletName: qr.outlets?.name ?? "Qasar Laban",
+    outletName: qr.outlets?.name ?? "Qasr Laban",
     placement: qr.placement,
     label: qr.label,
   });

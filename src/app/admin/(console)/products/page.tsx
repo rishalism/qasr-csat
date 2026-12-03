@@ -61,7 +61,7 @@ async function Products() {
             const lovedPct = s?.mentions ? Math.round((s.loved! / s.mentions) * 100) : null;
             return (
               <Card key={p.id} className={cn("flex overflow-hidden", !p.is_active && "opacity-70")}>
-                <DessertTile src={p.image_url} emoji={p.emoji} alt={p.name} index={i} className="w-28 shrink-0" emojiClassName="text-4xl" />
+                <DessertTile src={p.image_url} emoji={p.emoji} alt={p.name} index={i} sizes="112px" className="w-28 shrink-0" emojiClassName="text-4xl" />
                 <div className="flex min-w-0 flex-1 flex-col p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">

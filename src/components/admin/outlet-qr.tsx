@@ -41,7 +41,7 @@ export function OutletFormButton({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
-    name: outlet?.name ?? "Qasar Laban ",
+    name: outlet?.name ?? "Qasr Laban",
     city: outlet?.city ?? "",
     address: outlet?.address ?? "",
     phone: outlet?.phone ?? "",

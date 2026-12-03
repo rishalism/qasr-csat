@@ -14,7 +14,7 @@ export default function LoginPage() {
         </div>
         <Card className="p-6">
           <h1 className="text-[22px] font-semibold tracking-tight">Sign in to the console</h1>
-          <p className="mt-1 text-[13.5px] text-muted">Reviews, outlets and insights for the Qasar Laban team.</p>
+          <p className="mt-1 text-[13.5px] text-muted">Reviews, outlets and insights for the Qasr Laban team.</p>
           <Suspense>
             <LoginForm />
           </Suspense>

@@ -2,9 +2,9 @@
 
 -- Outlets (trigger auto-creates a counter QR per outlet) ---------------------
 insert into public.outlets (id, name, slug, city, address, phone) values
-  ('0a1e0000-0000-4000-8000-000000000001', 'Qasar Laban Kochi', 'kochi', 'Kochi', 'MG Road, Ernakulam', '+91 484 401 2280'),
-  ('0a1e0000-0000-4000-8000-000000000002', 'Qasar Laban Calicut', 'calicut', 'Calicut', 'Mavoor Road, Kozhikode', '+91 495 272 9914'),
-  ('0a1e0000-0000-4000-8000-000000000003', 'Qasar Laban Malappuram', 'malappuram', 'Malappuram', 'Up Hill, Malappuram', '+91 483 273 6651');
+  ('0a1e0000-0000-4000-8000-000000000001', 'Qasr Laban Kochi', 'kochi', 'Kochi', 'MG Road, Ernakulam', '+91 484 401 2280'),
+  ('0a1e0000-0000-4000-8000-000000000002', 'Qasr Laban Calicut', 'calicut', 'Calicut', 'Mavoor Road, Kozhikode', '+91 495 272 9914'),
+  ('0a1e0000-0000-4000-8000-000000000003', 'Qasr Laban Malappuram', 'malappuram', 'Malappuram', 'Up Hill, Malappuram', '+91 483 273 6651');
 
 -- Readable tokens for the counter QRs so local testing is easy
 update public.qr_codes set token = 'kochi-counter' where outlet_id = '0a1e0000-0000-4000-8000-000000000001';

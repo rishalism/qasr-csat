@@ -330,7 +330,10 @@ function Welcome({
         {heroImage ? (
           <DessertTile
             src={heroImage}
-            alt="Qasar Laban desserts"
+            alt="Qasr Laban desserts"
+            fit="cover"
+            sizes="448px"
+            preload
             className="h-full w-full rounded-[32px] shadow-[0_30px_60px_-30px_rgb(0_0_60/0.8)] ring-4 ring-white"
           />
         ) : (
@@ -363,6 +366,8 @@ function Welcome({
                   emoji={p.emoji}
                   alt={t(p.name)}
                   index={i}
+                  preload
+                  sizes="180px"
                   className="aspect-[4/5] w-full rounded-[20px]"
                   emojiClassName="text-[52px]"
                 />

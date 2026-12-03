@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Toaster } from "sonner";
 import { themeInitScript } from "@/components/admin/theme";
 
-export const metadata: Metadata = { title: { default: "Admin", template: "%s | Qasar Laban Admin" } };
+export const metadata: Metadata = { title: { default: "Admin", template: "%s | Qasr Laban Admin" } };
 
 export default function AdminRootLayout({ children }: LayoutProps<"/admin">) {
   return (

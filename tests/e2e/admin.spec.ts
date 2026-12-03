@@ -35,8 +35,8 @@ test("1 star review surfaces under needs attention and can be resolved", async (
 test("outlet manager only sees their outlet", async ({ page }) => {
   await login(page, "kochi@qasarlaban.test");
   await page.goto("/admin/outlets");
-  await expect(page.getByText("Qasar Laban Kochi")).toBeVisible();
-  await expect(page.getByText("Qasar Laban Calicut")).toHaveCount(0);
+  await expect(page.getByText("Qasr Laban Kochi")).toBeVisible();
+  await expect(page.getByText("Qasr Laban Calicut")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Questions" })).toHaveCount(0);
   await page.goto("/admin/reviews?range=90d");
   await expect(page.getByRole("row").filter({ hasText: "Malappuram" })).toHaveCount(0);

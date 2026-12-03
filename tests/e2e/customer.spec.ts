@@ -6,7 +6,7 @@ test.describe("customer feedback flow", () => {
     const name = uniqueName(`Happy ${info.project.name.split("-")[1]}`);
     const started = Date.now();
     await page.goto("/r/kochi-table");
-    await expect(page.getByText("Qasar Laban Kochi").first()).toBeVisible();
+    await expect(page.getByText("Qasr Laban Kochi").first()).toBeVisible();
     await page.getByRole("button", { name: "Let's go" }).click();
 
     await expectStep(page, "Rate your visit");

@@ -10,7 +10,7 @@ export interface Email {
 export type SendResult = { ok: true; via: "resend" | "mailpit" | "log" } | { ok: false; error: string };
 
 const FROM_EMAIL = () => process.env.ALERT_FROM_EMAIL ?? "alerts@qasarlaban.test";
-const FROM_NAME = "Qasar Laban Alerts";
+const FROM_NAME = "Qasr Laban Alerts";
 
 /**
  * Transport order: Resend (RESEND_API_KEY) in production, Mailpit (MAILPIT_URL)

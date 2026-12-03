@@ -1,6 +1,6 @@
 # Dessert photo slots
 
-Drop real Qasar Laban photos here (JPG/WebP, ~1200px, 4:5 or square).
+Drop real Qasr Laban photos here (JPG/WebP, ~1200px, 4:5 or square).
 Seed products point at these paths; until a file exists the UI shows an emoji tile.
 
 - kunafa.jpg

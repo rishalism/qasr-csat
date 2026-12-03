@@ -22,3 +22,9 @@ export function slugify(s: string) {
     .trim()
     .replace(/[\s_-]+/g, "-");
 }
+
+/** "Qasr Laban Kochi" -> "Kochi". Also accepts the older "Qasar Laban" spelling still stored in some rows. */
+export function shortOutletName(name: string | null | undefined) {
+  if (!name) return "";
+  return name.replace(/^Qasa?r Laban\s*/i, "") || name;
+}

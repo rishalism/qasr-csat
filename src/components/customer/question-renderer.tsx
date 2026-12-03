@@ -200,24 +200,26 @@ function ProductPicker({ question, value, onChange, products }: Props) {
               emoji={p.emoji}
               alt={t(p.name)}
               index={i}
-              className="aspect-[16/11] w-full"
+              preload={i < 4}
+              className="aspect-[5/4] w-full"
               emojiClassName="text-[44px]"
             />
             <span
               className={cn(
-                "flex min-h-12 items-center px-3.5 text-[15px] font-semibold transition-colors",
-                on ? "bg-brand text-white" : "text-ink",
+                "flex min-h-12 items-center justify-between gap-2 border-t px-3.5 py-2 text-[14.5px] font-semibold leading-tight transition-colors",
+                on ? "border-brand bg-brand text-white" : "border-line text-ink",
               )}
             >
-              {t(p.name)}
-            </span>
-            <span
-              className={cn(
-                "absolute right-2.5 top-2.5 grid size-7 place-items-center rounded-full border-2 transition-[background-color,border-color,transform]",
-                on ? "scale-100 border-white bg-brand text-white" : "scale-90 border-white bg-white/80",
-              )}
-            >
-              {on && <CheckIcon size={14} weight="bold" />}
+              <span className="line-clamp-2">{t(p.name)}</span>
+              <span
+                aria-hidden
+                className={cn(
+                  "grid size-5 shrink-0 place-items-center rounded-full border-[1.5px] transition-colors",
+                  on ? "border-white bg-white text-brand" : "border-line-strong",
+                )}
+              >
+                {on && <CheckIcon size={11} weight="bold" />}
+              </span>
             </span>
           </motion.button>
         );

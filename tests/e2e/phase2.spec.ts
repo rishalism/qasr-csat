@@ -26,7 +26,7 @@ test("1 star at Kochi emails the Kochi manager, who picks it up from Alerts", as
   await expect
     .poll(
       async () => {
-        const res = await request.get(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:kochi@qasarlaban.test subject:"Qasar Laban Kochi"`)}`);
+        const res = await request.get(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:kochi@qasarlaban.test subject:"Qasr Laban Kochi"`)}`);
         const body = await res.json();
         return (body.messages ?? []).some((m: { Snippet: string }) => m.Snippet.includes(name));
       },
@@ -53,7 +53,7 @@ test("super admin adds an outlet manager who only sees their outlet", async ({ p
   await page.getByLabel("Full name").fill(fullName);
   await page.getByLabel("Work email").fill(email);
   await page.getByLabel("Role").selectOption("outlet_manager");
-  await page.getByLabel("Qasar Laban Malappuram").check();
+  await page.getByLabel("Qasr Laban Malappuram").check();
   await page.getByRole("button", { name: "Create account" }).click();
   const pw = (await page.getByText(/qasar-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}/).textContent())!.trim();
 
@@ -65,8 +65,8 @@ test("super admin adds an outlet manager who only sees their outlet", async ({ p
   await p2.click("button[type=submit]");
   await p2.waitForURL((u) => !u.pathname.includes("/login"));
   await p2.goto("/admin/outlets");
-  await expect(p2.getByText("Qasar Laban Malappuram")).toBeVisible();
-  await expect(p2.getByText("Qasar Laban Kochi")).toHaveCount(0);
+  await expect(p2.getByText("Qasr Laban Malappuram")).toBeVisible();
+  await expect(p2.getByText("Qasr Laban Kochi")).toHaveCount(0);
 
   // change the temporary password
   await p2.goto("/admin/account");

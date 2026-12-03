@@ -9,7 +9,7 @@ export function Logo({ className, tone = "brand" }: { className?: string; tone?:
   return (
     <span
       role="img"
-      aria-label="Qasar Laban"
+      aria-label="Qasr Laban"
       className={cn("inline-block h-8 shrink-0", tone === "white" ? "bg-white" : "bg-brand", className)}
       style={{
         aspectRatio: "1347 / 771",

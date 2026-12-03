@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Qasar Laban design tokens.
+ * Qasr Laban design tokens.
  * --brand is the official logo blue (#000ADE); everything else derives from it.
  */
 :root {
@@ -170,6 +170,20 @@ body {
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Image placeholder: a soft light sweep across the brand mist */
+.shimmer {
+  background: linear-gradient(100deg, var(--brand-soft) 30%, #f9faff 50%, var(--brand-soft) 70%) 0 0 / 250% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

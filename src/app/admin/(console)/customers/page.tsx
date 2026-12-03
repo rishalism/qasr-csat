@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getStaff } from "@/lib/auth/session";
 import { maskPhone } from "@/lib/phone";
 import { Badge, Card, EmptyState, LinkButton, PageHeader, PageSkeleton, RatingPill, Select, inputCls } from "@/components/admin/ui";
-import { cn } from "@/lib/utils";
+import { cn, shortOutletName } from "@/lib/utils";
 
 export const metadata = { title: "Customers" };
 const PAGE_SIZE = 30;
@@ -140,7 +140,7 @@ async function Customers({ searchParams }: { searchParams: PageProps<"/admin/cus
                     <td className="px-3 py-3">
                       <div className="flex flex-wrap gap-1">
                         {(c.outlets ?? []).map((o) => (
-                          <Badge key={o}>{o.replace("Qasar Laban ", "")}</Badge>
+                          <Badge key={o}>{shortOutletName(o)}</Badge>
                         ))}
                       </div>
                     </td>

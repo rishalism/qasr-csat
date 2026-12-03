@@ -43,13 +43,13 @@ export async function notifyLowRating(reviewId: string) {
   ].join("\n");
   const html = `
   <div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:520px;margin:0 auto;color:#0f1b33">
-    <div style="background:#1a4bd1;color:#fff;padding:16px 20px;border-radius:12px 12px 0 0;font-weight:700;font-size:16px">Qasar Laban</div>
+    <div style="background:#000ade;color:#fff;padding:16px 20px;border-radius:12px 12px 0 0;font-weight:700;font-size:16px">Qasr Laban</div>
     <div style="border:1px solid #e3e8f2;border-top:0;padding:20px;border-radius:0 0 12px 12px">
       <p style="margin:0 0 4px;font-size:20px;color:#f5b301;letter-spacing:2px">${stars}</p>
       <p style="margin:0 0 12px;font-size:15px"><b>${escapeHtml(customer)}</b> left a ${review.rating}-star review at <b>${escapeHtml(outlet)}</b> (${escapeHtml(placement)}).</p>
-      ${review.comment ? `<blockquote style="margin:0 0 16px;padding:10px 14px;background:#f4f7ff;border-left:3px solid #1a4bd1;border-radius:6px;font-size:14px">${escapeHtml(review.comment)}</blockquote>` : ""}
+      ${review.comment ? `<blockquote style="margin:0 0 16px;padding:10px 14px;background:#f6f7ff;border-left:3px solid #000ade;border-radius:6px;font-size:14px">${escapeHtml(review.comment)}</blockquote>` : ""}
       <p style="margin:0 0 16px;font-size:13px;color:#5d6a85">Customer: ${escapeHtml(customer)}, ${escapeHtml(phone)}</p>
-      <a href="${link}" style="display:inline-block;background:#1a4bd1;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:600;font-size:14px">Open review</a>
+      <a href="${link}" style="display:inline-block;background:#000ade;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:600;font-size:14px">Open review</a>
       <p style="margin:16px 0 0;font-size:12px;color:#5d6a85">You get this because email alerts are on in your account settings.</p>
     </div>
   </div>`;

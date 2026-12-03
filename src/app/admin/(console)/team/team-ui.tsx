@@ -8,6 +8,7 @@ import { ROLE_LABEL, type StaffRole } from "@/lib/types";
 import { Badge, Button, Card, Field, Input, Select } from "@/components/admin/ui";
 import { Modal, Toggle } from "@/components/admin/client-ui";
 import { createStaff, removeStaff, resetStaffPassword, updateStaff } from "./actions";
+import { shortOutletName } from "@/lib/utils";
 
 type Outlet = { id: string; name: string };
 type Staff = {
@@ -75,7 +76,7 @@ function PasswordReveal({ email, password, onDone }: { email: string; password: 
           variant="secondary"
           onClick={() =>
             navigator.clipboard
-              .writeText(`Qasar Laban console\n${window.location.origin}/admin/login\nEmail: ${email}\nTemporary password: ${password}`)
+              .writeText(`Qasr Laban console\n${window.location.origin}/admin/login\nEmail: ${email}\nTemporary password: ${password}`)
               .then(() => toast.success("Copied"))
           }
         >
@@ -284,7 +285,7 @@ function RemoveStaff({ s }: { s: Staff }) {
 }
 
 export function TeamTable({ staff, outlets, meId }: { staff: Staff[]; outlets: Outlet[]; meId: string }) {
-  const outletName = new Map(outlets.map((o) => [o.id, o.name.replace("Qasar Laban ", "")]));
+  const outletName = new Map(outlets.map((o) => [o.id, shortOutletName(o.name)]));
   return (
     <Card className="overflow-hidden">
       <div className="overflow-x-auto">

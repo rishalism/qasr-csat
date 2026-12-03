@@ -13,6 +13,7 @@ import { formatAnswer, type AnswerSnapshot } from "@/lib/answers";
 import { Badge, Card, CardHeader, PageSkeleton, Stars } from "@/components/admin/ui";
 import { sentimentTone, statusTone } from "@/components/admin/tones";
 import { HandlingPanel } from "./handling-panel";
+import { shortOutletName } from "@/lib/utils";
 
 export const metadata = { title: "Review" };
 
@@ -209,7 +210,7 @@ async function ReviewDetail({ params }: { params: PageProps<"/admin/reviews/[id]
                       className="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-[13px] hover:bg-surface aria-[current=page]:bg-brand-mist"
                     >
                       <span>
-                        <span className="font-medium text-ink">{h.outlets?.name.replace("Qasar Laban ", "")}</span>
+                        <span className="font-medium text-ink">{shortOutletName(h.outlets?.name)}</span>
                         <span className="ml-2 text-muted">{formatDistanceToNowStrict(new Date(h.created_at), { addSuffix: true })}</span>
                       </span>
                       <Stars value={h.rating} size={11} />

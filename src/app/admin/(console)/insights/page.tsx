@@ -10,7 +10,7 @@ import { TOPIC_LABEL } from "@/lib/sentiment/lexicon";
 import { Card, CardHeader, EmptyState, PageHeader, PageSkeleton, Stars } from "@/components/admin/ui";
 import { FilterBar } from "@/components/admin/filter-bar";
 import { TopicTrend } from "@/components/admin/charts";
-import { cn } from "@/lib/utils";
+import { cn, shortOutletName } from "@/lib/utils";
 
 export const metadata = { title: "Insights" };
 
@@ -87,7 +87,7 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/admin/insi
     let best: { name: string; n: number } | null = null;
     for (const o of outletList) {
       const n = matrix.get(`${topic}|${o.id}`) ?? 0;
-      if (!best || n > best.n) best = { name: o.name.replace("Qasar Laban ", ""), n };
+      if (!best || n > best.n) best = { name: shortOutletName(o.name), n };
     }
     return best && best.n > 0 ? best : null;
   };
@@ -180,7 +180,7 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/admin/insi
                       <th className="font-semibold">Topic</th>
                       {outletList.map((o) => (
                         <th key={o.id} className="text-center font-semibold">
-                          {o.name.replace("Qasar Laban ", "")}
+                          {shortOutletName(o.name)}
                         </th>
                       ))}
                     </tr>
@@ -228,7 +228,7 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/admin/insi
                               {r.comment}
                             </p>
                             <p className="mt-1 flex items-center gap-2 pl-6 text-[12px] text-muted">
-                              <Stars value={r.rating} size={10} /> {r.customers?.name}, {r.outlets?.name.replace("Qasar Laban ", "")},{" "}
+                              <Stars value={r.rating} size={10} /> {r.customers?.name}, {shortOutletName(r.outlets?.name)},{" "}
                               {fmt(new Date(r.created_at), "d MMM")}
                             </p>
                           </Link>
