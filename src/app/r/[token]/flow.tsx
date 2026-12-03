@@ -24,7 +24,8 @@ type Action =
   | { type: "sent" }
   | { type: "restart" };
 
-const LS_KEY = "ql-guest";
+/** Old builds remembered the guest's name + phone on the device; wiped on load (shared devices). */
+const LEGACY_GUEST_KEY = "ql-guest";
 /** Remembers a finished review per QR code so a reload or Back cannot re-open the filled form. */
 const sentKey = (token: string) => `ql-sent:${token}`;
 const SENT_WINDOW_MS = 30 * 60 * 1000;
@@ -106,6 +107,7 @@ export function FeedbackFlow({
   // Already reviewed from this device a moment ago: show the receipt, not a blank form.
   useEffect(() => {
     try {
+      localStorage.removeItem(LEGACY_GUEST_KEY);
       const at = Number(localStorage.getItem(sentKey(token)));
       if (at && Date.now() - at < SENT_WINDOW_MS) dispatch({ type: "sent" });
     } catch {}
@@ -536,16 +538,9 @@ function ContactStep({
   getStartedAt: () => number;
   onDone: (firstName: string) => void;
 }) {
-  // Rendered only after client-side navigation, so reading storage here cannot mismatch SSR.
-  const [saved] = useState<{ name?: string; phone?: string } | null>(() => {
-    try {
-      return JSON.parse(localStorage.getItem(LS_KEY) ?? "null");
-    } catch {
-      return null;
-    }
-  });
-  const [name, setName] = useState(saved?.name ?? "");
-  const [phone, setPhone] = useState(saved?.phone ?? "");
+  // Never pre-fill or remember contact details: QR phones and counter tablets are shared.
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [showEmail, setShowEmail] = useState(false);
   const [consent, setConsent] = useState(false);
@@ -573,7 +568,6 @@ function ContactStep({
       });
       if (res.ok) {
         try {
-          localStorage.setItem(LS_KEY, JSON.stringify({ name: name.trim(), phone }));
           localStorage.setItem(sentKey(token), String(Date.now()));
         } catch {}
         onDone(res.firstName);

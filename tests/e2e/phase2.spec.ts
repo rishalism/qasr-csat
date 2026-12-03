@@ -20,7 +20,8 @@ async function submitLowRating(page: Page, token: string, name: string) {
 }
 
 test("1 star at Kochi emails the Kochi manager, who picks it up from Alerts", async ({ page, request }) => {
-  const name = uniqueName("Alerted");
+  // One word: alert emails carry only the customer's first name (data minimisation).
+  const name = uniqueName("Alerted").replace(" ", "");
   await submitLowRating(page, "kochi-counter", name);
 
   await expect

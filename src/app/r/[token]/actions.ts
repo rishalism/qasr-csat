@@ -88,7 +88,9 @@ export async function submitFeedback(raw: SubmitInput): Promise<SubmitResult> {
       .filter((v): v is string => typeof v === "string" && v.trim().length > 0)
       .join("\n") || null;
 
-  // Upsert customer by phone. Consent is only ever granted here, never silently revoked.
+  // Upsert customer by phone. Phone numbers are not verified, so an anonymous submission
+  // must never rewrite an existing customer's stored details: it may only fill in a missing
+  // email and add consent. Consent is never silently revoked here.
   const { data: existing } = await db
     .from("customers")
     .select("id, consent_whatsapp, email")
@@ -100,8 +102,7 @@ export async function submitFeedback(raw: SubmitInput): Promise<SubmitResult> {
     await db
       .from("customers")
       .update({
-        name: input.name,
-        email: input.email || existing.email,
+        email: existing.email ?? (input.email || null),
         consent_whatsapp: existing.consent_whatsapp || input.consentWhatsapp,
         consent_marketing: existing.consent_whatsapp || input.consentWhatsapp,
       })

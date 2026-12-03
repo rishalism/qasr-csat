@@ -318,7 +318,8 @@ export function TeamTable({ staff, outlets, meId }: { staff: Staff[]; outlets: O
                   {s.role === "outlet_manager" ? s.outletIds.map((id) => outletName.get(id)).join(", ") || "None" : "All outlets"}
                 </td>
                 <td className="px-3 py-3">{s.notify ? <Badge tone="good">On</Badge> : <Badge>Off</Badge>}</td>
-                <td className="px-3 py-3 text-ink-2">
+                {/* relative time ticks between server render and hydration */}
+                <td className="px-3 py-3 text-ink-2" suppressHydrationWarning>
                   {s.lastSignIn ? formatDistanceToNowStrict(new Date(s.lastSignIn), { addSuffix: true }) : "Never"}
                 </td>
                 <td className="px-5 py-3">
