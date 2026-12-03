@@ -80,8 +80,8 @@ function EmojiChoice({ question, value, onChange, onAutoAdvance }: Props) {
               setTimeout(onAutoAdvance, 380);
             }}
             className={cn(
-              "flex min-h-28 flex-col items-center justify-center gap-2 rounded-[24px] border-2 px-3 py-4 transition-colors duration-200",
-              on ? "border-brand bg-brand-soft" : "border-line bg-white hover:border-line-strong",
+              "flex min-h-28 flex-col items-center justify-center gap-2 rounded-[22px] border-[1.5px] px-3 py-4 transition-[background-color,border-color,box-shadow] duration-200",
+              on ? "border-brand bg-brand shadow-[var(--shadow-brand)]" : "border-line bg-white hover:border-brand/40",
             )}
           >
             <motion.span
@@ -91,7 +91,7 @@ function EmojiChoice({ question, value, onChange, onAutoAdvance }: Props) {
             >
               {o.emoji}
             </motion.span>
-            <span className={cn("text-[15px] font-semibold", on ? "text-brand-deep" : "text-ink")}>{t(o.label)}</span>
+            <span className={cn("text-[15px] font-semibold", on ? "text-white" : "text-ink")}>{t(o.label)}</span>
           </motion.button>
         );
       })}
@@ -117,16 +117,16 @@ function SingleChoice({ question, value, onChange, onAutoAdvance }: Props) {
               setTimeout(onAutoAdvance, 320);
             }}
             className={cn(
-              "flex min-h-14 items-center gap-3 rounded-full border-2 px-5 text-left text-[16px] font-semibold transition-colors",
-              on ? "border-brand bg-brand-soft text-brand-deep" : "border-line bg-white text-ink hover:border-line-strong",
+              "flex min-h-14 items-center gap-3 rounded-2xl border-[1.5px] px-5 text-left text-[16px] font-semibold transition-colors",
+              on ? "border-brand bg-brand text-white shadow-[var(--shadow-brand)]" : "border-line bg-white text-ink hover:border-brand/40",
             )}
           >
             {o.emoji && <span className="text-2xl">{o.emoji}</span>}
             <span className="flex-1">{t(o.label)}</span>
             <span
               className={cn(
-                "grid size-6 place-items-center rounded-full border-2 transition-[background-color,border-color]",
-                on ? "border-brand bg-brand text-white" : "border-line-strong",
+                "grid size-6 place-items-center rounded-full border-[1.5px] transition-[background-color,border-color]",
+                on ? "border-white bg-white text-brand" : "border-line-strong",
               )}
             >
               {on && <CheckIcon size={14} weight="bold" />}
@@ -158,8 +158,8 @@ function MultiChoice({ question, value, onChange }: Props) {
             layout
             onClick={() => toggle(o.id)}
             className={cn(
-              "inline-flex min-h-12 items-center gap-2 rounded-full border-2 px-4 text-[15px] font-semibold transition-colors",
-              on ? "border-brand bg-brand text-white shadow-[var(--shadow-brand)]" : "border-line bg-white text-ink hover:border-line-strong",
+              "inline-flex min-h-12 items-center gap-2 rounded-full border-[1.5px] px-4 text-[15px] font-semibold transition-colors",
+              on ? "border-brand bg-brand text-white shadow-[var(--shadow-brand)]" : "border-line bg-white text-ink hover:border-brand/40",
             )}
           >
             {o.emoji && <span className="text-lg leading-none">{o.emoji}</span>}
@@ -191,8 +191,8 @@ function ProductPicker({ question, value, onChange, products }: Props) {
             whileTap={tap}
             onClick={() => toggle(p.id)}
             className={cn(
-              "group relative overflow-hidden rounded-[24px] border-2 bg-white text-left transition-colors",
-              on ? "border-brand" : "border-line",
+              "group relative overflow-hidden rounded-[22px] border-[1.5px] bg-white text-left transition-[border-color,box-shadow]",
+              on ? "border-brand shadow-[var(--shadow-brand)]" : "border-line hover:border-brand/40",
             )}
           >
             <DessertTile
@@ -203,11 +203,18 @@ function ProductPicker({ question, value, onChange, products }: Props) {
               className="aspect-[16/11] w-full"
               emojiClassName="text-[44px]"
             />
-            <span className="flex min-h-12 items-center px-3.5 text-[15px] font-semibold text-ink">{t(p.name)}</span>
+            <span
+              className={cn(
+                "flex min-h-12 items-center px-3.5 text-[15px] font-semibold transition-colors",
+                on ? "bg-brand text-white" : "text-ink",
+              )}
+            >
+              {t(p.name)}
+            </span>
             <span
               className={cn(
                 "absolute right-2.5 top-2.5 grid size-7 place-items-center rounded-full border-2 transition-[background-color,border-color,transform]",
-                on ? "scale-100 border-white bg-brand text-white" : "scale-90 border-white/90 bg-white/70",
+                on ? "scale-100 border-white bg-brand text-white" : "scale-90 border-white bg-white/80",
               )}
             >
               {on && <CheckIcon size={14} weight="bold" />}
@@ -241,8 +248,8 @@ function YesNo({ question, value, onChange, onAutoAdvance }: Props) {
               setTimeout(onAutoAdvance, 350);
             }}
             className={cn(
-              "flex min-h-32 flex-col items-center justify-center gap-2 rounded-[24px] border-2 text-[17px] font-bold transition-colors",
-              on ? "border-brand bg-brand-soft text-brand-deep" : "border-line bg-white text-ink hover:border-line-strong",
+              "flex min-h-32 flex-col items-center justify-center gap-2 rounded-[22px] border-[1.5px] text-[17px] font-bold transition-colors",
+              on ? "border-brand bg-brand text-white shadow-[var(--shadow-brand)]" : "border-line bg-white text-ink hover:border-brand/40",
             )}
           >
             <span className="text-[44px] leading-none">{emoji}</span>
@@ -272,7 +279,7 @@ function TextAnswer({ question, value, onChange }: Props) {
           rows={4}
           placeholder="Type here, or tap a suggestion…"
           onChange={(e) => onChange(e.target.value || undefined)}
-          className="w-full resize-none rounded-[20px] border-2 border-line bg-white px-4 py-3.5 text-[16px] text-ink placeholder:text-muted focus:border-brand focus:outline-none"
+          className="w-full resize-none rounded-2xl border-[1.5px] border-transparent bg-surface px-4 py-3.5 text-[16px] text-ink placeholder:text-muted transition-colors focus:border-brand focus:bg-white focus:outline-none"
         />
       ) : (
         <input
@@ -281,7 +288,7 @@ function TextAnswer({ question, value, onChange }: Props) {
           maxLength={max}
           placeholder="Type here…"
           onChange={(e) => onChange(e.target.value || undefined)}
-          className="h-14 w-full rounded-full border-2 border-line bg-white px-5 text-[16px] text-ink placeholder:text-muted focus:border-brand focus:outline-none"
+          className="h-14 w-full rounded-2xl border-[1.5px] border-transparent bg-surface px-5 text-[16px] text-ink placeholder:text-muted transition-colors focus:border-brand focus:bg-white focus:outline-none"
         />
       )}
       {question.options.length > 0 && (
@@ -295,7 +302,7 @@ function TextAnswer({ question, value, onChange }: Props) {
                 const s = t(o.label);
                 onChange(text ? (text.includes(s) ? text : `${text.trim()} ${s}`) : s);
               }}
-              className="min-h-10 rounded-full bg-surface px-3.5 text-[14px] font-medium text-ink-2 transition-colors hover:bg-surface-2"
+              className="min-h-10 rounded-full bg-brand-mist px-3.5 text-[14px] font-medium text-brand-deep ring-1 ring-brand-soft transition-colors hover:bg-brand-soft"
             >
               + {t(o.label)}
             </button>

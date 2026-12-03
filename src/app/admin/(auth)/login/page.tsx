@@ -10,7 +10,7 @@ export default function LoginPage() {
     <main className="grid min-h-[100dvh] place-items-center px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex justify-center">
-          <Logo />
+          <Logo className="h-12" />
         </div>
         <Card className="p-6">
           <h1 className="text-[22px] font-semibold tracking-tight">Sign in to the console</h1>

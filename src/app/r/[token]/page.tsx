@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { Suspense } from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { notFound } from "next/navigation";
@@ -14,6 +14,8 @@ import { RestingScreen } from "./resting";
 import { FlowShell } from "./shell";
 
 export const metadata: Metadata = { title: "Share your feedback" };
+/** Brand-blue browser chrome on the first screen; the flow updates it per step. */
+export const viewport: Viewport = { themeColor: "#000ade" };
 
 /** Local /public paths that do not exist yet fall back to emoji tiles without a 404. */
 function resolveImage(url: string | null): string | null {

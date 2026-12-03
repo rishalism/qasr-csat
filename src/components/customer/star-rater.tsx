@@ -132,7 +132,7 @@ export function StarRater({
               <StarIcon
                 size={px}
                 weight={active ? "fill" : "regular"}
-                className={cn("transition-colors duration-200", active ? "text-star drop-shadow-[0_6px_10px_rgb(245_179_1/0.35)]" : "text-line-strong")}
+                className={cn("transition-colors duration-200", active ? "text-brand drop-shadow-[0_8px_12px_rgb(0_10_222/0.28)]" : "text-line-strong")}
               />
             </motion.span>
             <AnimatePresence>
@@ -157,7 +157,7 @@ function Sparkles() {
           <motion.span
             key={i}
             className="absolute left-1/2 top-1/2 -ml-[3px] -mt-[3px] size-1.5 rounded-full"
-            style={{ background: i % 2 ? "var(--star)" : "var(--brand)" }}
+            style={{ background: i % 2 ? "#8a91ff" : "var(--brand)" }}
             initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
             animate={{ x: Math.cos(angle) * 38, y: Math.sin(angle) * 38, opacity: 0, scale: 0.4 }}
             exit={{ opacity: 0 }}

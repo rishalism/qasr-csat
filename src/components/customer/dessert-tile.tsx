@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-const TINTS = ["#eaf0ff", "#fff4d6", "#ffe8f1", "#e6f6ef", "#f1ebff", "#e8f4fb"];
+const TINTS = ["#eceeff", "#fff3d9", "#ffe9f0", "#e7f6ef", "#f0ecff", "#e7f3fb"];
 
 /** Dessert photo with a designed emoji fallback when no photo exists yet. */
 export function DessertTile({
@@ -39,7 +39,7 @@ export function DessertTile({
           className="absolute inset-0 size-full object-cover"
         />
       ) : (
-        <div className="sprinkles absolute inset-0 grid place-items-center" role="img" aria-label={alt}>
+        <div className="absolute inset-0 grid place-items-center" role="img" aria-label={alt}>
           <span className={cn("select-none text-5xl drop-shadow-sm", emojiClassName)}>{emoji ?? "🍮"}</span>
         </div>
       )}

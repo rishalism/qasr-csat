@@ -32,6 +32,10 @@ export const COPY = {
   thanksHighBody: "Thank you for loving our desserts. See you again soon!",
   thanksMidBody: "Your feedback goes straight to our team so we can do better next time.",
   thanksLowBody: "Your outlet manager will look into this personally. Thank you for telling us.",
+  closeHint: "All done. You can close this page now.",
+  sentTitle: "We've got your feedback",
+  sentBody: "Thank you for sharing it. You can close this page now.",
+  sentAgain: "Not you? Start a new review",
   resting: "This QR code is taking a break",
   restingBody: "Please ask our team for a fresh code, or try another one on the table.",
 } as const;

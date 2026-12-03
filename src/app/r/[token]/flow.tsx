@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useReducer, useRef, useState, useTransition } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeftIcon, ArrowRightIcon, CircleNotchIcon, LockSimpleIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, ArrowRightIcon, CircleNotchIcon, LockSimpleIcon, MapPinIcon } from "@phosphor-icons/react";
 import { Logo } from "@/components/brand/logo";
 import { COPY, RATING_REACTIONS } from "@/components/customer/copy";
 import { DessertTile } from "@/components/customer/dessert-tile";
@@ -20,9 +20,17 @@ type Action =
   | { type: "back" }
   | { type: "rate"; value: number }
   | { type: "answer"; id: string; value: AnswerValue | undefined }
-  | { type: "done" };
+  | { type: "done" }
+  | { type: "sent" }
+  | { type: "restart" };
 
 const LS_KEY = "ql-guest";
+/** Remembers a finished review per QR code so a reload or Back cannot re-open the filled form. */
+const sentKey = (token: string) => `ql-sent:${token}`;
+const SENT_WINDOW_MS = 30 * 60 * 1000;
+const BRAND_HEX = "#000ade";
+/** Full-bleed brand-blue screens; question steps sit on white. */
+const BRAND_STEPS = new Set(["welcome", "done", "sent"]);
 
 function makeReducer(questions: Question[]) {
   const steps = (s: Pick<State, "rating" | "answers">) => [
@@ -58,6 +66,10 @@ function makeReducer(questions: Question[]) {
       }
       case "done":
         return { ...s, dir: 1, step: "done" };
+      case "sent":
+        return { ...s, dir: 1, step: "sent" };
+      case "restart":
+        return { step: "welcome", dir: -1, rating: null, answers: {} };
     }
   };
   return { reducer, steps };
@@ -84,10 +96,25 @@ export function FeedbackFlow({
   const [firstName, setFirstName] = useState("");
 
   const list = steps(state);
-  const idx = state.step === "done" ? list.length : list.indexOf(state.step);
-  const progress = state.step === "done" ? 1 : Math.max(0, idx) / (list.length - 1);
+  const idx = list.indexOf(state.step);
+  const total = list.length - 1;
+  const progress = Math.max(0, idx) / total;
   const question = questions.find((q) => q.id === state.step);
   const shownRating = preview ?? state.rating;
+  const onBrand = BRAND_STEPS.has(state.step);
+
+  // Already reviewed from this device a moment ago: show the receipt, not a blank form.
+  useEffect(() => {
+    try {
+      const at = Number(localStorage.getItem(sentKey(token)));
+      if (at && Date.now() - at < SENT_WINDOW_MS) dispatch({ type: "sent" });
+    } catch {}
+  }, [token]);
+
+  // Match the mobile browser chrome to the screen colour.
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", onBrand ? BRAND_HEX : "#ffffff");
+  }, [onBrand]);
 
   const next = () => dispatch({ type: "next", from: state.step });
 
@@ -98,45 +125,51 @@ export function FeedbackFlow({
   };
 
   return (
-    <div className="relative min-h-[100dvh] overflow-x-hidden bg-white">
-      <Backdrop rating={shownRating} />
-
+    <div
+      className={cn(
+        "relative min-h-[100dvh] overflow-x-hidden transition-colors duration-500 ease-[var(--ease-out)]",
+        onBrand ? "bg-brand" : "bg-white",
+      )}
+    >
       <main className="relative mx-auto flex min-h-[100dvh] w-full max-w-md flex-col px-5 pb-[max(env(safe-area-inset-bottom),20px)] pt-[max(env(safe-area-inset-top),14px)]">
-        {/* Header */}
-        <header className="flex h-12 items-center gap-3">
-          <div className="w-11">
-            {state.step !== "welcome" && state.step !== "done" && (
-              <button
-                type="button"
-                onClick={() => dispatch({ type: "back" })}
-                aria-label={COPY.back}
-                className="grid size-11 place-items-center rounded-full text-ink transition-colors hover:bg-surface active:scale-95"
-              >
-                <ArrowLeftIcon size={22} weight="bold" />
-              </button>
-            )}
-          </div>
-          <div className="flex flex-1 justify-center">
-            <Logo compact={state.step !== "welcome"} />
-          </div>
-          <div className="w-11" />
-        </header>
+        {!onBrand && (
+          <>
+            <header className="flex h-12 items-center gap-3">
+              <div className="w-11">
+                <button
+                  type="button"
+                  onClick={() => dispatch({ type: "back" })}
+                  aria-label={COPY.back}
+                  className="grid size-11 place-items-center rounded-full text-ink transition-colors hover:bg-surface active:scale-95"
+                >
+                  <ArrowLeftIcon size={22} weight="bold" />
+                </button>
+              </div>
+              <div className="flex flex-1 justify-center">
+                <Logo className="h-7" />
+              </div>
+              <p className="w-11 text-right text-[13px] font-semibold text-muted tabular" aria-label={`Step ${idx} of ${total}`}>
+                {idx}/{total}
+              </p>
+            </header>
 
-        <div
-          className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-2"
-          role="progressbar"
-          aria-label="Progress"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(progress * 100)}
-        >
-          <motion.div
-            className="h-full origin-left rounded-full bg-brand"
-            initial={false}
-            animate={{ scaleX: progress }}
-            transition={{ type: "spring", stiffness: 120, damping: 22 }}
-          />
-        </div>
+            <div
+              className="mt-3 h-[3px] overflow-hidden rounded-full bg-surface-2"
+              role="progressbar"
+              aria-label="Progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(progress * 100)}
+            >
+              <motion.div
+                className="h-full origin-left rounded-full bg-brand"
+                initial={false}
+                animate={{ scaleX: progress }}
+                transition={{ type: "spring", stiffness: 120, damping: 22 }}
+              />
+            </div>
+          </>
+        )}
 
         <div className="relative flex flex-1 flex-col">
           <AnimatePresence mode="wait" custom={state.dir} initial={false}>
@@ -201,32 +234,22 @@ export function FeedbackFlow({
               )}
 
               {state.step === "done" && <ThankYou rating={state.rating ?? 5} firstName={firstName} outlet={outlet} />}
+
+              {state.step === "sent" && (
+                <AlreadySent
+                  outlet={outlet}
+                  onRestart={() => {
+                    try {
+                      localStorage.removeItem(sentKey(token));
+                    } catch {}
+                    dispatch({ type: "restart" });
+                  }}
+                />
+              )}
             </motion.section>
           </AnimatePresence>
         </div>
       </main>
-    </div>
-  );
-}
-
-/* Fixed, pointer-less ambient layer that warms up with the rating */
-function Backdrop({ rating }: { rating: number | null }) {
-  const glow =
-    rating == null
-      ? "rgb(26 75 209 / 0.10)"
-      : rating <= 2
-        ? "rgb(100 116 139 / 0.14)"
-        : rating === 3
-          ? "rgb(26 75 209 / 0.12)"
-          : "rgb(245 179 1 / 0.18)";
-  return (
-    <div aria-hidden className="pointer-events-none fixed inset-0">
-      <motion.div
-        className="absolute inset-x-0 top-0 h-[60vh]"
-        animate={{ background: `radial-gradient(80% 60% at 50% 0%, ${glow}, transparent 70%)` }}
-        transition={{ duration: 0.6 }}
-      />
-      <div className="sprinkles absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent_55%)]" />
     </div>
   );
 }
@@ -237,23 +260,37 @@ function PrimaryButton({
   onClick,
   type = "button",
   loading,
+  tone = "brand",
 }: {
   children: React.ReactNode;
   disabled?: boolean;
   onClick?: () => void;
   type?: "button" | "submit";
   loading?: boolean;
+  /** "light" = white pill for use on the brand-blue screens */
+  tone?: "brand" | "light";
 }) {
+  const light = tone === "light";
   return (
     <motion.button
       type={type}
       onClick={onClick}
       disabled={disabled || loading}
       whileTap={{ scale: 0.97 }}
-      className="group flex h-[60px] w-full items-center justify-between rounded-full bg-brand pl-7 pr-2 text-[17px] font-bold text-white shadow-[var(--shadow-brand)] transition-[background-color,opacity] duration-200 hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
+      className={cn(
+        "group flex h-[60px] w-full items-center justify-between rounded-full pl-7 pr-2 text-[17px] font-bold transition-[background-color,opacity] duration-200 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none",
+        light
+          ? "bg-white text-brand shadow-[0_18px_40px_-18px_rgb(0_0_60/0.7)] hover:bg-brand-mist"
+          : "bg-brand text-white shadow-[var(--shadow-brand)] hover:bg-brand-deep",
+      )}
     >
       <span>{children}</span>
-      <span className="grid size-11 place-items-center rounded-full bg-white/15 transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-x-0.5">
+      <span
+        className={cn(
+          "grid size-11 place-items-center rounded-full transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-x-0.5",
+          light ? "bg-brand text-white" : "bg-white/15",
+        )}
+      >
         {loading ? <CircleNotchIcon size={20} weight="bold" className="animate-spin" /> : <ArrowRightIcon size={20} weight="bold" />}
       </span>
     </motion.button>
@@ -279,15 +316,28 @@ function Welcome({
     { rotate: 7, x: "58%", y: 18, z: 2 },
   ];
   return (
-    <div className="flex flex-1 flex-col">
-      <div className="relative mt-4 flex h-[min(36dvh,300px)] items-center justify-center">
+    <div className="flex flex-1 flex-col text-white">
+      <motion.div
+        className="flex justify-center pt-5"
+        initial={reduce ? false : { opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      >
+        <Logo tone="white" className="h-[72px]" />
+      </motion.div>
+
+      <div className="relative mt-8 flex h-[min(30dvh,250px)] items-center justify-center">
         {heroImage ? (
-          <DessertTile src={heroImage} alt="Qasar Laban desserts" className="h-full w-full rounded-[32px] shadow-[var(--shadow-lift)]" />
+          <DessertTile
+            src={heroImage}
+            alt="Qasar Laban desserts"
+            className="h-full w-full rounded-[32px] shadow-[0_30px_60px_-30px_rgb(0_0_60/0.8)] ring-4 ring-white"
+          />
         ) : (
           picks.map((p, i) => (
             <motion.div
               key={p.id}
-              className="absolute w-[40%]"
+              className="absolute w-[38%]"
               style={{ zIndex: layout[i].z }}
               initial={reduce ? false : { opacity: 0, y: 40, rotate: 0 }}
               animate={
@@ -301,20 +351,20 @@ function Welcome({
                     }
               }
               transition={{
-                opacity: { delay: 0.1 + i * 0.08, duration: 0.5 },
-                x: { type: "spring", stiffness: 90, damping: 16, delay: 0.1 + i * 0.08 },
-                rotate: { type: "spring", stiffness: 90, damping: 14, delay: 0.1 + i * 0.08 },
-                y: { duration: 4 + i, repeat: Infinity, ease: "easeInOut", delay: 0.6 + i * 0.3 },
+                opacity: { delay: 0.15 + i * 0.08, duration: 0.5 },
+                x: { type: "spring", stiffness: 90, damping: 16, delay: 0.15 + i * 0.08 },
+                rotate: { type: "spring", stiffness: 90, damping: 14, delay: 0.15 + i * 0.08 },
+                y: { duration: 4 + i, repeat: Infinity, ease: "easeInOut", delay: 0.7 + i * 0.3 },
               }}
             >
-              <div className="rounded-[28px] bg-white p-1.5 shadow-[var(--shadow-lift)] ring-1 ring-line">
+              <div className="rounded-[26px] bg-white p-1.5 shadow-[0_24px_48px_-22px_rgb(0_0_60/0.75)]">
                 <DessertTile
                   src={p.image_url}
                   emoji={p.emoji}
                   alt={t(p.name)}
                   index={i}
-                  className="aspect-[4/5] w-full rounded-[22px]"
-                  emojiClassName="text-[56px]"
+                  className="aspect-[4/5] w-full rounded-[20px]"
+                  emojiClassName="text-[52px]"
                 />
                 {i === 1 && <p className="px-2 pb-1 pt-2 text-center text-[13px] font-semibold text-ink">{t(p.name)}</p>}
               </div>
@@ -323,14 +373,24 @@ function Welcome({
         )}
       </div>
 
-      <div className="mt-6 flex flex-col items-center text-center">
-        <span className="rounded-full bg-brand-soft px-3.5 py-1.5 text-[13px] font-semibold text-brand-deep">{outlet.name}</span>
-        <h1 className="mt-3 font-display text-[clamp(32px,9vw,40px)] font-bold leading-[1.05] tracking-tight text-ink">{COPY.welcomeTitle}</h1>
-        <p className="mt-3 max-w-[30ch] text-[16px] leading-relaxed text-muted">{COPY.welcomeBody}</p>
-      </div>
+      <motion.div
+        className="mt-10 flex flex-col items-center text-center"
+        initial={reduce ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.25, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      >
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-[13px] font-semibold text-white ring-1 ring-white/20">
+          <MapPinIcon size={14} weight="fill" aria-hidden />
+          {outlet.name}
+        </span>
+        <h1 className="mt-4 font-display text-[clamp(32px,9vw,40px)] font-bold leading-[1.05] tracking-tight">{COPY.welcomeTitle}</h1>
+        <p className="mt-3 max-w-[30ch] text-[16px] leading-relaxed text-white/75">{COPY.welcomeBody}</p>
+      </motion.div>
 
-      <div className="mt-auto pt-6">
-        <PrimaryButton onClick={onStart}>{COPY.start}</PrimaryButton>
+      <div className="mt-auto pt-8">
+        <PrimaryButton tone="light" onClick={onStart}>
+          {COPY.start}
+        </PrimaryButton>
       </div>
     </div>
   );
@@ -360,7 +420,8 @@ function RatingStep({
         <p className="mt-1.5 text-[15px] text-muted">at {outlet.name}</p>
       </div>
 
-      <div className="mt-10 flex h-40 flex-col items-center justify-center" aria-live="polite">
+      <div className="mt-10 flex flex-col items-center justify-center" aria-live="polite">
+        <div className="grid size-36 place-items-center rounded-full bg-brand-mist ring-1 ring-brand-soft">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={reaction?.emoji ?? "none"}
@@ -368,17 +429,18 @@ function RatingStep({
             animate={{ opacity: 1, scale: 1, rotate: 0, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4, rotate: 20 }}
             transition={{ type: "spring", stiffness: 380, damping: 18 }}
-            className="text-[96px] leading-none"
+            className="text-[76px] leading-none"
             aria-hidden
           >
             {reaction?.emoji ?? "🍨"}
           </motion.div>
         </AnimatePresence>
+        </div>
         <motion.p
           key={reaction?.label ?? "hint"}
           initial={reduce ? false : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          className={cn("mt-4 font-display text-[22px] font-semibold", reaction ? "text-ink" : "text-muted")}
+          className={cn("mt-5 font-display text-[22px] font-semibold", reaction ? "text-ink" : "text-muted")}
         >
           {reaction?.label ?? COPY.ratingHint}
         </motion.p>
@@ -507,6 +569,7 @@ function ContactStep({
       if (res.ok) {
         try {
           localStorage.setItem(LS_KEY, JSON.stringify({ name: name.trim(), phone }));
+          localStorage.setItem(sentKey(token), String(Date.now()));
         } catch {}
         onDone(res.firstName);
       } else {
@@ -518,8 +581,8 @@ function ContactStep({
 
   const fieldCls = (bad: boolean) =>
     cn(
-      "h-14 w-full rounded-full border-2 bg-white px-5 text-[17px] text-ink placeholder:text-muted focus:outline-none",
-      bad ? "border-bad" : "border-line focus:border-brand",
+      "h-14 w-full rounded-2xl border-[1.5px] px-5 text-[17px] text-ink placeholder:text-muted transition-colors focus:bg-white focus:outline-none",
+      bad ? "border-bad bg-white" : "border-transparent bg-surface focus:border-brand",
     );
 
   return (
@@ -607,7 +670,7 @@ function ContactStep({
           </button>
         )}
 
-        <label className="mt-1 flex cursor-pointer items-start gap-3 rounded-[20px] bg-surface px-4 py-3.5">
+        <label className="mt-1 flex cursor-pointer items-start gap-3 rounded-2xl border-[1.5px] border-line px-4 py-3.5">
           <input
             type="checkbox"
             checked={consent}
@@ -645,10 +708,14 @@ function ContactStep({
   );
 }
 
+/** Best-effort auto close: browsers only allow it for a fresh tab with this page as its only history entry. */
+const AUTO_CLOSE_MS = 6000;
+
 function ThankYou({ rating, firstName, outlet }: { rating: number; firstName: string; outlet: { name: string } }) {
   const reduce = useReducedMotion();
   const low = rating <= 2;
   const mid = rating === 3;
+  const [closeHint, setCloseHint] = useState(false);
 
   useEffect(() => {
     try {
@@ -658,11 +725,11 @@ function ThankYou({ rating, firstName, outlet }: { rating: number; firstName: st
     let cancelled = false;
     import("canvas-confetti").then(({ default: confetti }) => {
       if (cancelled) return;
-      const colors = ["#1a4bd1", "#f5b301", "#ff8fb1", "#ffffff", "#6f95ff"];
-      confetti({ particleCount: 90, spread: 75, startVelocity: 42, origin: { y: 0.35 }, colors, disableForReducedMotion: true });
+      const colors = ["#ffffff", "#c7ccff", "#8a91ff", "#f5b301"];
+      confetti({ particleCount: 80, spread: 75, startVelocity: 40, origin: { y: 0.32 }, colors, disableForReducedMotion: true });
       setTimeout(() => {
         if (!cancelled)
-          confetti({ particleCount: 50, spread: 110, origin: { y: 0.3 }, colors, scalar: 0.9, disableForReducedMotion: true });
+          confetti({ particleCount: 40, spread: 110, origin: { y: 0.28 }, colors, scalar: 0.85, disableForReducedMotion: true });
       }, 280);
     });
     return () => {
@@ -670,43 +737,122 @@ function ThankYou({ rating, firstName, outlet }: { rating: number; firstName: st
     };
   }, [low, reduce]);
 
+  useEffect(() => {
+    const id = setTimeout(() => {
+      try {
+        window.close();
+      } catch {}
+      // Still here: the browser refused, so tell the guest they are free to go.
+      setCloseHint(true);
+    }, AUTO_CLOSE_MS);
+    return () => clearTimeout(id);
+  }, []);
+
   const title = low ? COPY.thanksLow : mid ? COPY.thanksMid : COPY.thanksHigh;
   const body = low ? COPY.thanksLowBody : mid ? COPY.thanksMidBody : COPY.thanksHighBody;
-  const emoji = low ? "🙏" : mid ? "💙" : "🥳";
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center pb-10 text-center" role="status">
-      <motion.div
-        initial={reduce ? { opacity: 0 } : { scale: 0, rotate: -30 }}
-        animate={reduce ? { opacity: 1 } : { scale: 1, rotate: 0 }}
-        transition={{ type: "spring", stiffness: 260, damping: 13 }}
-        className="grid size-36 place-items-center rounded-full bg-brand-soft text-[80px] leading-none"
-        aria-hidden
-      >
-        <motion.span
-          animate={reduce ? undefined : { y: [0, -8, 0] }}
-          transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
+    <div className="flex flex-1 flex-col items-center text-center text-white" role="status">
+      <div className="flex flex-1 flex-col items-center justify-center">
+        <SuccessMark />
+        <motion.h1
+          initial={reduce ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.35, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-10 font-display text-[36px] font-bold leading-[1.08] tracking-tight"
         >
-          {emoji}
-        </motion.span>
+          {firstName ? `${title.replace(/[.!]$/, "")}, ${firstName}${title.endsWith(".") ? "." : "!"}` : title}
+        </motion.h1>
+        <motion.p
+          initial={reduce ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.45, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-3 max-w-[30ch] text-[16px] leading-relaxed text-white/75"
+        >
+          {body}
+        </motion.p>
+        <AnimatePresence>
+          {closeHint && (
+            <motion.p
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="mt-8 rounded-full bg-white/10 px-4 py-2 text-[13.5px] font-medium text-white/85 ring-1 ring-white/15"
+            >
+              {COPY.closeHint}
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </div>
+      <BrandFooter outlet={outlet} />
+    </div>
+  );
+}
+
+function AlreadySent({ outlet, onRestart }: { outlet: { name: string }; onRestart: () => void }) {
+  return (
+    <div className="flex flex-1 flex-col items-center text-center text-white" role="status">
+      <div className="flex flex-1 flex-col items-center justify-center">
+        <SuccessMark still />
+        <h1 className="mt-10 font-display text-[32px] font-bold leading-[1.1] tracking-tight">{COPY.sentTitle}</h1>
+        <p className="mt-3 max-w-[30ch] text-[16px] leading-relaxed text-white/75">{COPY.sentBody}</p>
+        <button
+          type="button"
+          onClick={onRestart}
+          className="mt-8 min-h-11 rounded-full px-4 text-[14px] font-semibold text-white/80 underline decoration-white/40 underline-offset-4 transition-colors hover:text-white"
+        >
+          {COPY.sentAgain}
+        </button>
+      </div>
+      <BrandFooter outlet={outlet} />
+    </div>
+  );
+}
+
+function BrandFooter({ outlet }: { outlet: { name: string } }) {
+  return (
+    <div className="flex flex-col items-center gap-2 pb-2 pt-6">
+      <Logo tone="white" className="h-9 opacity-90" />
+      <p className="text-[12px] font-medium text-white/55">{outlet.name}</p>
+    </div>
+  );
+}
+
+/** White disc with a drawn check and two soft ripples. */
+function SuccessMark({ still = false }: { still?: boolean }) {
+  const reduce = useReducedMotion() || still;
+  return (
+    <div className="relative grid size-28 place-items-center">
+      {!reduce &&
+        [0, 1].map((i) => (
+          <motion.span
+            key={i}
+            aria-hidden
+            className="absolute inset-0 rounded-full border-2 border-white/40"
+            initial={{ scale: 1, opacity: 0.7 }}
+            animate={{ scale: 2, opacity: 0 }}
+            transition={{ duration: 1.8, delay: 0.45 + i * 0.4, ease: "easeOut", repeat: 1, repeatDelay: 0.6 }}
+          />
+        ))}
+      <motion.div
+        className="grid size-28 place-items-center rounded-full bg-white shadow-[0_24px_48px_-20px_rgb(0_0_60/0.7)]"
+        initial={reduce ? false : { scale: 0 }}
+        animate={{ scale: 1 }}
+        transition={{ type: "spring", stiffness: 260, damping: 18 }}
+      >
+        <svg viewBox="0 0 52 52" className="size-14 text-brand" fill="none" aria-hidden>
+          <motion.path
+            d="M14 27.5 23 36.5 39 17.5"
+            stroke="currentColor"
+            strokeWidth={5.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={{ pathLength: reduce ? 1 : 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ delay: 0.3, duration: 0.55, ease: [0.65, 0, 0.35, 1] }}
+          />
+        </svg>
       </motion.div>
-      <motion.h1
-        initial={reduce ? false : { opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.15, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="mt-8 font-display text-[36px] font-bold leading-[1.08] tracking-tight text-ink"
-      >
-        {firstName ? `${title.replace(/[.!]$/, "")}, ${firstName}${title.endsWith(".") ? "." : "!"}` : title}
-      </motion.h1>
-      <motion.p
-        initial={reduce ? false : { opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.25, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="mt-3 max-w-[30ch] text-[16px] leading-relaxed text-muted"
-      >
-        {body}
-      </motion.p>
-      <p className="mt-8 text-[13px] font-medium text-muted">Sent to {outlet.name}</p>
     </div>
   );
 }
