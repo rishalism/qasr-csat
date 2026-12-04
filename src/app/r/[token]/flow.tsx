@@ -22,6 +22,7 @@ import { isAnswered, pruneAnswers, visibleQuestions } from "@/lib/questions/engi
 import type { AnswerValue, Answers, Product, Question } from "@/lib/types";
 import { t } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { GOOGLE_POSITIVE_MIN_RATING } from "@/lib/google";
 import { submitFeedback, trackGoogleClick } from "./actions";
 
 type State = { step: string; dir: 1 | -1; rating: number | null; answers: Answers };
@@ -92,15 +93,18 @@ export function FeedbackFlow({
   questions,
   products,
   heroImage,
-  googleUrl,
+  google,
 }: {
   token: string;
   outlet: { name: string; city: string };
   questions: Question[];
   products: Product[];
   heroImage: string | null;
-  /** The outlet's Google "write a review" link; null when no Place ID is set. */
-  googleUrl: string | null;
+  /**
+   * The outlet's Google "write a review" link (null when no Place ID is set), and whether
+   * it is offered only to guests who rated 4 or 5 stars.
+   */
+  google: { url: string; positiveOnly: boolean } | null;
 }) {
   const reduce = useReducedMotion();
   const { reducer, steps } = useMemo(() => makeReducer(questions), [questions]);
@@ -256,9 +260,9 @@ export function FeedbackFlow({
                   firstName={firstName}
                   outlet={outlet}
                   google={
-                    googleUrl
+                    google && (!google.positiveOnly || (state.rating ?? 0) >= GOOGLE_POSITIVE_MIN_RATING)
                       ? {
-                          url: googleUrl,
+                          url: google.url,
                           comment: writtenComment(questions, state.rating, state.answers),
                           onOpen: () => {
                             if (reviewId) void trackGoogleClick({ token, reviewId }).catch(() => {});
@@ -272,7 +276,8 @@ export function FeedbackFlow({
               {state.step === "sent" && (
                 <AlreadySent
                   outlet={outlet}
-                  googleUrl={googleUrl}
+                  // The rating is not known after a reload, so a positive-only outlet shows no link here.
+                  googleUrl={google && !google.positiveOnly ? google.url : null}
                   onRestart={() => {
                     try {
                       localStorage.removeItem(sentKey(token));
@@ -764,13 +769,14 @@ function ThankYou({
   rating: number;
   firstName: string;
   outlet: { name: string };
-  /** Offered after every review, whatever the rating: Google does not allow asking only happy guests. */
+  /** Null when the outlet has no Place ID, or it is set to positive reviews only and this rating is below 4. */
   google: GoogleOffer | null;
 }) {
   const reduce = useReducedMotion();
   const low = rating <= 2;
   const mid = rating === 3;
   const [closeHint, setCloseHint] = useState(false);
+  const hasGoogle = google !== null;
 
   useEffect(() => {
     try {
@@ -794,7 +800,7 @@ function ThankYou({
 
   useEffect(() => {
     // Keep the page open while the Google link is on screen.
-    if (google) return;
+    if (hasGoogle) return;
     const id = setTimeout(() => {
       try {
         window.close();
@@ -803,7 +809,7 @@ function ThankYou({
       setCloseHint(true);
     }, AUTO_CLOSE_MS);
     return () => clearTimeout(id);
-  }, [google]);
+  }, [hasGoogle]);
 
   const title = low ? COPY.thanksLow : mid ? COPY.thanksMid : COPY.thanksHigh;
   const body = low ? COPY.thanksLowBody : mid ? COPY.thanksMidBody : COPY.thanksHighBody;

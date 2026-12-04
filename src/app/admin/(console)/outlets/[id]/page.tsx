@@ -152,8 +152,22 @@ async function OutletDetail({ params }: { params: PageProps<"/admin/outlets/[id]
           <Card>
             <CardHeader
               title="Google reviews"
-              description="Every guest is offered a link to review this outlet on Google after sending feedback."
-              action={outlet.google_place_id ? <Badge tone="good">On</Badge> : <Badge>Off</Badge>}
+              description={
+                outlet.google_place_id && outlet.google_positive_only
+                  ? "Guests who rate 4 or 5 stars are offered a link to review this outlet on Google."
+                  : "Every guest is offered a link to review this outlet on Google after sending feedback."
+              }
+              action={
+                outlet.google_place_id ? (
+                  outlet.google_positive_only ? (
+                    <Badge tone="warn">4-5★ only</Badge>
+                  ) : (
+                    <Badge tone="good">On</Badge>
+                  )
+                ) : (
+                  <Badge>Off</Badge>
+                )
+              }
             />
             <div className="px-5 pb-4 pt-3 text-[13.5px]">
               {outlet.google_place_id ? (

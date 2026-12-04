@@ -33,7 +33,7 @@ export const COPY = {
   thanksMidBody: "Your feedback goes straight to our team so we can do better next time.",
   thanksLowBody: "Your outlet manager will look into this personally. Thank you for telling us.",
   closeHint: "All done. You can close this page now.",
-  // Shown to every guest whatever their rating (Google bans asking only happy guests).
+  // Same wording for every rating. Outlets can limit the card to 4-5 star guests in admin.
   googleBadge: "Takes 10 seconds",
   googleTitle: "Share your words on Google",
   googleTitleNoComment: "Leave us a quick Google review",

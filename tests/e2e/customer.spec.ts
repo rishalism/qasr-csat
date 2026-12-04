@@ -1,5 +1,30 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { expectStep, localRest, next, randomPhone, uniqueName } from "./helpers";
+
+/** The fixed 1-star path at the Calicut counter, ending on the thank-you screen. */
+async function oneStarAtCalicut(page: Page, name: string, comment: string) {
+  await page.goto("/r/calicut-counter");
+  await page.getByRole("button", { name: "Let's go" }).click();
+  await page.getByRole("radio", { name: "1 star", exact: true }).click();
+  await expectStep(page, "How was the taste?");
+  await page.getByRole("radio", { name: /Not for me/ }).click();
+  await expectStep(page, "Which desserts did you try?");
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expectStep(page, "What went wrong?");
+  await page.getByRole("button", { name: /Slow service/ }).click();
+  await next(page);
+  await expectStep(page, "How long did you wait?");
+  await page.getByRole("radio", { name: /Over 20 min/ }).click();
+  await expectStep(page, "Would you visit us again?");
+  await page.getByRole("radio", { name: /No/ }).click();
+  await expectStep(page, /Anything else/);
+  await page.getByRole("textbox").fill(comment);
+  await next(page);
+  await page.getByLabel("Your name").fill(name);
+  await page.getByLabel("Mobile number").fill(randomPhone());
+  await page.getByRole("button", { name: "Send feedback" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /We are really sorry/ })).toBeVisible();
+}
 
 test.describe("customer feedback flow", () => {
   test("5 star path at Kochi table, with the Kunafa follow-up", async ({ page }, info) => {
@@ -103,28 +128,7 @@ test.describe("customer feedback flow", () => {
     try {
       const name = uniqueName("Google");
       const comment = `Cold kunafa ${Date.now().toString(36)}`;
-      await page.goto("/r/calicut-counter");
-      await page.getByRole("button", { name: "Let's go" }).click();
-      await page.getByRole("radio", { name: "1 star", exact: true }).click();
-      await expectStep(page, "How was the taste?");
-      await page.getByRole("radio", { name: /Not for me/ }).click();
-      await expectStep(page, "Which desserts did you try?");
-      await page.getByRole("button", { name: "Skip" }).click();
-      await expectStep(page, "What went wrong?");
-      await page.getByRole("button", { name: /Slow service/ }).click();
-      await next(page);
-      await expectStep(page, "How long did you wait?");
-      await page.getByRole("radio", { name: /Over 20 min/ }).click();
-      await expectStep(page, "Would you visit us again?");
-      await page.getByRole("radio", { name: /No/ }).click();
-      await expectStep(page, /Anything else/);
-      await page.getByRole("textbox").fill(comment);
-      await next(page);
-
-      await page.getByLabel("Your name").fill(name);
-      await page.getByLabel("Mobile number").fill(randomPhone());
-      await page.getByRole("button", { name: "Send feedback" }).click();
-      await expect(page.getByRole("heading", { level: 1, name: /We are really sorry/ })).toBeVisible();
+      await oneStarAtCalicut(page, name, comment);
 
       const link = page.getByRole("link", { name: /Copy & review on Google|Review us on Google/ });
       await expect(link).toHaveAttribute("href", `https://search.google.com/local/writereview?placeid=${PLACE_ID}`);
@@ -151,6 +155,21 @@ test.describe("customer feedback flow", () => {
       await expect(link).toBeVisible();
     } finally {
       await setPlace(before);
+    }
+  });
+
+  test("positive-only outlet hides the Google link after a low rating", async ({ page }) => {
+    const [{ outlet_id }] = await localRest<{ outlet_id: string }[]>("qr_codes?token=eq.calicut-counter&select=outlet_id");
+    const patch = (body: object) => localRest(`outlets?id=eq.${outlet_id}`, { method: "PATCH", body: JSON.stringify(body) });
+    await patch({ google_place_id: "ChIJTestPlaceId_e2e-0002", google_positive_only: true });
+    try {
+      await oneStarAtCalicut(page, uniqueName("Gated"), "Too sweet.");
+      await expect(page.getByRole("link", { name: /on Google/ })).toHaveCount(0);
+      await page.reload();
+      await expect(page.getByRole("heading", { name: "We've got your feedback" })).toBeVisible();
+      await expect(page.getByRole("link", { name: /on Google/ })).toHaveCount(0);
+    } finally {
+      await patch({ google_place_id: null, google_positive_only: false });
     }
   });
 

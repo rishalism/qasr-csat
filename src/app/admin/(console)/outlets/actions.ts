@@ -27,6 +27,7 @@ const OutletInput = z.object({
       }
       return id;
     }),
+  googlePositiveOnly: z.boolean().optional(),
 });
 export type OutletInput = z.input<typeof OutletInput>;
 type Result = { ok: true; id?: string } | { ok: false; error: string };
@@ -43,6 +44,7 @@ export async function saveOutlet(id: string | null, raw: OutletInput): Promise<R
     address: v.address || null,
     phone: v.phone || null,
     google_place_id: v.googlePlaceId,
+    google_positive_only: v.googlePositiveOnly ?? false,
   };
 
   if (id) {

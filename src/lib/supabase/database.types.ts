@@ -129,14 +129,14 @@ isOneToOne: false
                   ]
                 },"outlets": {
                   Row: {
-                    "address": string | null,"city": string,"created_at": string,"google_place_id": string | null,"id": string,"image_url": string | null,"is_active": boolean,"name": string,"phone": string | null,"slug": string
+                    "address": string | null,"city": string,"created_at": string,"google_place_id": string | null,"google_positive_only": boolean,"id": string,"image_url": string | null,"is_active": boolean,"name": string,"phone": string | null,"slug": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"city": string,"created_at"?: string,"google_place_id"?: string | null,"id"?: string,"image_url"?: string | null,"is_active"?: boolean,"name": string,"phone"?: string | null,"slug": string
+                    "address"?: string | null,"city": string,"created_at"?: string,"google_place_id"?: string | null,"google_positive_only"?: boolean,"id"?: string,"image_url"?: string | null,"is_active"?: boolean,"name": string,"phone"?: string | null,"slug": string
                   }
                   Update: {
-                    "address"?: string | null,"city"?: string,"created_at"?: string,"google_place_id"?: string | null,"id"?: string,"image_url"?: string | null,"is_active"?: boolean,"name"?: string,"phone"?: string | null,"slug"?: string
+                    "address"?: string | null,"city"?: string,"created_at"?: string,"google_place_id"?: string | null,"google_positive_only"?: boolean,"id"?: string,"image_url"?: string | null,"is_active"?: boolean,"name"?: string,"phone"?: string | null,"slug"?: string
                   }
                   Relationships: [
                     

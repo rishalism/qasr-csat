@@ -13,6 +13,9 @@ export function parsePlaceId(input: string): string | null {
   return m && PLACE_ID.test(m[1]) ? m[1] : null;
 }
 
+/** With "positive reviews only" on, the Google link is offered from this rating up. */
+export const GOOGLE_POSITIVE_MIN_RATING = 4;
+
 /** Opens Google's "write a review" form for the place, with the star picker already showing. */
 export function googleReviewUrl(placeId: string): string {
   return `https://search.google.com/local/writereview?placeid=${encodeURIComponent(placeId)}`;

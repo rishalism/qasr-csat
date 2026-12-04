@@ -81,6 +81,13 @@ test("super admin turns on Google reviews by pasting a Google link", async ({ pa
     // Stored as the bare ID.
     await page.getByRole("button", { name: "Edit" }).click();
     await expect(page.getByLabel("Google Place ID")).toHaveValue(id);
+
+    // Positive reviews only.
+    await page.getByRole("switch", { name: /only to 4 and 5 star guests/ }).click();
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByText("4-5★ only")).toBeVisible();
+    await page.getByRole("button", { name: "Edit" }).click();
+    await page.getByRole("switch", { name: /only to 4 and 5 star guests/ }).click();
   } finally {
     if (!(await page.getByLabel("Google Place ID").isVisible())) await page.getByRole("button", { name: "Edit" }).click();
     await page.getByLabel("Google Place ID").fill("");

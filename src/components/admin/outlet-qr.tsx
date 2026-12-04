@@ -37,7 +37,10 @@ function useAction() {
 export function OutletFormButton({
   outlet,
 }: {
-  outlet?: { id: string; name: string; city: string; address: string | null; phone: string | null; google_place_id: string | null };
+  outlet?: { id: string; name: string; city: string; address: string | null; phone: string | null;
+    google_place_id: string | null;
+    google_positive_only: boolean;
+  };
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -47,9 +50,10 @@ export function OutletFormButton({
     address: outlet?.address ?? "",
     phone: outlet?.phone ?? "",
     googlePlaceId: outlet?.google_place_id ?? "",
+    googlePositiveOnly: outlet?.google_positive_only ?? false,
   });
   const { pending, run } = useAction();
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
+  const set = (k: "name" | "city" | "address" | "phone" | "googlePlaceId") => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
 
   return (
     <Modal
@@ -128,6 +132,24 @@ export function OutletFormButton({
             spellCheck={false}
           />
         </Field>
+        <div className="flex flex-col gap-1.5 rounded-lg border border-line px-3.5 py-3">
+          <label className="flex items-center justify-between gap-3 text-[13px] font-semibold text-ink-2">
+            Positive reviews only
+            <Toggle
+              label="Offer the Google link only to 4 and 5 star guests"
+              checked={form.googlePositiveOnly}
+              onCheckedChange={(v) => setForm({ ...form, googlePositiveOnly: v })}
+              disabled={!form.googlePlaceId.trim()}
+            />
+          </label>
+          <p className="text-[12.5px] leading-relaxed text-muted">
+            Only guests who rate 4 or 5 stars see the Google link.{" "}
+            <span className="text-warn">
+              Google&apos;s review policy does not allow asking only happy customers, so it may remove reviews or flag
+              the listing if it notices.
+            </span>
+          </p>
+        </div>
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="secondary" onClick={() => setOpen(false)}>
             Cancel

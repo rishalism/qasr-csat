@@ -39,7 +39,7 @@ async function FeedbackContent({ params }: { params: PageProps<"/r/[token]">["pa
 
   const { data: qr } = await db
     .from("qr_codes")
-    .select("id, token, placement, is_active, outlet_id, outlets!inner(id, name, city, is_active, google_place_id)")
+    .select("id, token, placement, is_active, outlet_id, outlets!inner(id, name, city, is_active, google_place_id, google_positive_only)")
     .eq("token", token)
     .maybeSingle();
 
@@ -76,7 +76,11 @@ async function FeedbackContent({ params }: { params: PageProps<"/r/[token]">["pa
       questions={questions}
       products={products}
       heroImage={hero}
-      googleUrl={qr.outlets.google_place_id ? googleReviewUrl(qr.outlets.google_place_id) : null}
+      google={
+        qr.outlets.google_place_id
+          ? { url: googleReviewUrl(qr.outlets.google_place_id), positiveOnly: qr.outlets.google_positive_only }
+          : null
+      }
     />
   );
 }
