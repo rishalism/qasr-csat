@@ -16,6 +16,6 @@ export default defineConfig({
   projects: [
     { name: "customer-iphone", testMatch: /customer\.spec\.ts/, use: { ...devices["iPhone 13"], browserName: "chromium" } },
     { name: "customer-pixel", testMatch: /customer\.spec\.ts/, use: { ...devices["Pixel 7"] } },
-    { name: "admin", testMatch: /(admin|phase2)\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 960 } } },
+    { name: "admin", testMatch: /(admin|phase2|mfa)\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 960 } } },
   ],
 });

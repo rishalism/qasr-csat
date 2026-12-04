@@ -1,0 +1,9 @@
+.env*
+!.env.example
+.admin-credentials*
+*.local.txt
+supabase/.temp
+test-results
+playwright-report
+.next
+node_modules

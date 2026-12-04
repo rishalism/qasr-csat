@@ -457,7 +457,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "auth_role":
+            "accessible_outlet_ids":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
+"auth_role":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["staff_role"]
                            },
 "can_access_customer":
@@ -482,6 +485,11 @@ isOneToOne: false
                            },
 "is_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"mfa_status":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "enrolled": boolean,"required": boolean,"satisfied": boolean
+            }[]
                            },
 "report_monthly":
 { Args: { "p_from": string,"p_outlet_ids": (string)[],"p_to": string }; Returns: {

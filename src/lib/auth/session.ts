@@ -13,7 +13,14 @@ export interface Staff {
   outletIds: string[] | null;
 }
 
-/** Current staff member, cached per request. Redirects to login when absent. */
+/** Roles that must use an authenticator app. Anyone who has enrolled one must also use it. */
+export const MFA_REQUIRED_ROLES: readonly StaffRole[] = ["super_admin", "manager"];
+
+/**
+ * Current staff member, cached per request. Redirects to login when absent, and to the
+ * 2FA screen when this session still needs its second factor. The database enforces the
+ * same rule (auth_role() is null before 2FA), so this is the friendly half of the gate.
+ */
 export const getStaff = cache(async (): Promise<Staff> => {
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
@@ -25,6 +32,16 @@ export const getStaff = cache(async (): Promise<Staff> => {
     .eq("user_id", uid)
     .maybeSingle();
   if (!profile) redirect("/admin/login?error=no-access");
+
+  if (claims?.claims?.aal !== "aal2") {
+    let needsSecondFactor = MFA_REQUIRED_ROLES.includes(profile.role);
+    if (!needsSecondFactor) {
+      const { data: mfa } = await supabase.rpc("mfa_status");
+      needsSecondFactor = !!mfa?.[0]?.enrolled;
+    }
+    if (needsSecondFactor) redirect("/admin/mfa");
+  }
+
   let outletIds: string[] | null = null;
   if (profile.role === "outlet_manager") {
     const { data } = await supabase.from("outlet_managers").select("outlet_id").eq("user_id", uid);

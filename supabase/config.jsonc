@@ -356,8 +356,8 @@
 
       // Control MFA via App Authenticator (TOTP)
       "totp": {
-        "enroll_enabled": false,
-        "verify_enabled": false
+        "enroll_enabled": true,
+        "verify_enabled": true
       },
 
       // Configure MFA via Phone Messaging
@@ -494,6 +494,23 @@
       // formatted with uppercase keywords, indent 2, max width 180, trailing commas,
       // and column/key alignment. Set to "null" to emit raw, unformatted SQL.
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
+    }
+  },
+
+  // Production overrides, applied by `supabase config push` to the linked project.
+  "remotes": {
+    "production": {
+      "project_id": "gmerwduojxsvzvshstad",
+      "auth": {
+        "site_url": "https://qasar-laban-lovat.vercel.app",
+        "additional_redirect_urls": ["https://qasar-laban-lovat.vercel.app/**"],
+        "enable_signup": false,
+        // keep hosted defaults for everything else
+        "email": { "enable_confirmations": true, "max_frequency": "1m0s", "otp_length": 8 },
+        "sms": { "enable_confirmations": true },
+        "mfa": { "totp": { "enroll_enabled": true, "verify_enabled": true } }
+      },
+      "storage": { "vector": { "enabled": false } }
     }
   }
 }

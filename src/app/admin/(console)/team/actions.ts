@@ -91,6 +91,22 @@ export async function resetStaffPassword(userId: string): Promise<Result<{ passw
   return { ok: true, password };
 }
 
+/** Lost phone: remove someone's authenticator app so they can set up a new one at next sign-in. */
+export async function resetStaffMfa(userId: string): Promise<Result> {
+  const me = await requireRole("super_admin");
+  if (!z.string().uuid().safeParse(userId).success) return { ok: false, error: "Unknown staff member" };
+  if (userId === me.id) return { ok: false, error: "Ask another Super Admin to reset your own 2FA." };
+  const admin = createAdminClient();
+  const { data, error } = await admin.auth.admin.mfa.listFactors({ userId });
+  if (error) return { ok: false, error: error.message };
+  for (const f of data?.factors ?? []) {
+    const { error: delErr } = await admin.auth.admin.mfa.deleteFactor({ userId, id: f.id });
+    if (delErr) return { ok: false, error: delErr.message };
+  }
+  touch();
+  return { ok: true };
+}
+
 export async function removeStaff(userId: string): Promise<Result> {
   const me = await requireRole("super_admin");
   if (userId === me.id) return { ok: false, error: "You cannot remove yourself" };

@@ -25,6 +25,15 @@ async function Team() {
     createAdminClient().auth.admin.listUsers({ perPage: 200 }),
   ]);
   const lastSignIn = new Map((users?.users ?? []).map((u) => [u.id, u.last_sign_in_at ?? null]));
+  // listUsers does not include factors; ask per person (teams are small).
+  const admin = createAdminClient();
+  const factorChecks = await Promise.all(
+    (profiles ?? []).map(async (p) => {
+      const { data } = await admin.auth.admin.mfa.listFactors({ userId: p.user_id });
+      return [p.user_id, (data?.factors ?? []).some((f) => f.status === "verified")] as const;
+    }),
+  );
+  const hasMfa = new Set(factorChecks.filter(([, on]) => on).map(([id]) => id));
   const staff = (profiles ?? []).map((p) => ({
     id: p.user_id,
     name: p.full_name,
@@ -33,6 +42,7 @@ async function Team() {
     notify: p.notify_email,
     outletIds: (links ?? []).filter((l) => l.user_id === p.user_id).map((l) => l.outlet_id),
     lastSignIn: lastSignIn.get(p.user_id) ?? null,
+    mfa: hasMfa.has(p.user_id),
   }));
 
   return (

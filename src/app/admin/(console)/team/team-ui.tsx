@@ -3,11 +3,11 @@
 import { useState, useTransition } from "react";
 import { formatDistanceToNowStrict } from "date-fns";
 import { toast } from "sonner";
-import { CopyIcon, KeyIcon, PencilSimpleIcon, UserMinusIcon, UserPlusIcon } from "@phosphor-icons/react";
+import { CopyIcon, KeyIcon, PencilSimpleIcon, ShieldSlashIcon, UserMinusIcon, UserPlusIcon } from "@phosphor-icons/react";
 import { ROLE_LABEL, type StaffRole } from "@/lib/types";
 import { Badge, Button, Card, Field, Input, Select } from "@/components/admin/ui";
 import { Modal, Toggle } from "@/components/admin/client-ui";
-import { createStaff, removeStaff, resetStaffPassword, updateStaff } from "./actions";
+import { createStaff, removeStaff, resetStaffMfa, resetStaffPassword, updateStaff } from "./actions";
 import { shortOutletName } from "@/lib/utils";
 
 type Outlet = { id: string; name: string };
@@ -19,6 +19,8 @@ type Staff = {
   notify: boolean;
   outletIds: string[];
   lastSignIn: string | null;
+  /** Has a verified authenticator app */
+  mfa: boolean;
 };
 
 const ROLE_HINT: Record<StaffRole, string> = {
@@ -261,6 +263,29 @@ function ResetPassword({ s }: { s: Staff }) {
   );
 }
 
+function ResetMfa({ s }: { s: Staff }) {
+  const [pending, start] = useTransition();
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      aria-label={`Reset two-factor sign-in for ${s.name}`}
+      title="Reset 2FA (lost phone)"
+      disabled={pending}
+      onClick={() => {
+        if (!confirm(`Remove ${s.name}'s authenticator app? They set up a new one at their next sign-in.`)) return;
+        start(async () => {
+          const r = await resetStaffMfa(s.id);
+          if (r.ok) toast.success(`2FA reset for ${s.name}`);
+          else toast.error(r.error);
+        });
+      }}
+    >
+      <ShieldSlashIcon size={15} />
+    </Button>
+  );
+}
+
 function RemoveStaff({ s }: { s: Staff }) {
   const [pending, start] = useTransition();
   return (
@@ -289,12 +314,13 @@ export function TeamTable({ staff, outlets, meId }: { staff: Staff[]; outlets: O
   return (
     <Card className="overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-[13.5px]">
+        <table className="w-full min-w-[840px] text-[13.5px]">
           <thead className="bg-surface text-left text-[12px] text-muted">
             <tr>
               <th scope="col" className="px-5 py-2.5 font-semibold">Name</th>
               <th scope="col" className="px-3 py-2.5 font-semibold">Role</th>
               <th scope="col" className="px-3 py-2.5 font-semibold">Outlets</th>
+              <th scope="col" className="px-3 py-2.5 font-semibold">2FA</th>
               <th scope="col" className="px-3 py-2.5 font-semibold">Email alerts</th>
               <th scope="col" className="px-3 py-2.5 font-semibold">Last sign-in</th>
               <th scope="col" className="px-5 py-2.5 text-right font-semibold">
@@ -317,6 +343,17 @@ export function TeamTable({ staff, outlets, meId }: { staff: Staff[]; outlets: O
                 <td className="px-3 py-3 text-ink-2">
                   {s.role === "outlet_manager" ? s.outletIds.map((id) => outletName.get(id)).join(", ") || "None" : "All outlets"}
                 </td>
+                <td className="px-3 py-3">
+                  {s.mfa ? (
+                    <Badge tone="good">On</Badge>
+                  ) : s.role === "outlet_manager" ? (
+                    <Badge>Off</Badge>
+                  ) : (
+                    <Badge tone="warn" className="cursor-help">
+                      <span title="Required for this role. They set it up at their next sign-in.">Next sign-in</span>
+                    </Badge>
+                  )}
+                </td>
                 <td className="px-3 py-3">{s.notify ? <Badge tone="good">On</Badge> : <Badge>Off</Badge>}</td>
                 {/* relative time ticks between server render and hydration */}
                 <td className="px-3 py-3 text-ink-2" suppressHydrationWarning>
@@ -326,6 +363,7 @@ export function TeamTable({ staff, outlets, meId }: { staff: Staff[]; outlets: O
                   <div className="flex justify-end gap-0.5">
                     <EditStaff s={s} outlets={outlets} />
                     <ResetPassword s={s} />
+                    {s.mfa && s.id !== meId && <ResetMfa s={s} />}
                     {s.id !== meId && <RemoveStaff s={s} />}
                   </div>
                 </td>
