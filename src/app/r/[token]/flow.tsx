@@ -9,6 +9,7 @@ import {
   CheckIcon,
   CircleNotchIcon,
   GoogleLogoIcon,
+  LightningIcon,
   LockSimpleIcon,
   MapPinIcon,
 } from "@phosphor-icons/react";
@@ -903,6 +904,8 @@ function GoogleCard({ offer }: { offer: GoogleOffer }) {
     } catch {}
   };
 
+  const steps = hasComment ? COPY.googleSteps : COPY.googleStepsNoComment;
+
   return (
     <motion.div
       initial={reduce ? false : { opacity: 0, y: 12 }}
@@ -910,10 +913,21 @@ function GoogleCard({ offer }: { offer: GoogleOffer }) {
       transition={{ delay: 0.6, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       className="mt-8 w-full rounded-[28px] bg-white/10 p-5 text-left ring-1 ring-white/15"
     >
-      <p className="font-display text-[19px] font-semibold leading-snug">{COPY.googleTitle}</p>
-      <p className="mt-1 text-[14px] leading-relaxed text-white/75">
-        {hasComment ? COPY.googleBodyWithComment : COPY.googleBody}
+      <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-semibold text-white">
+        <LightningIcon size={12} weight="fill" aria-hidden />
+        {COPY.googleBadge}
+      </span>
+      <p className="mt-3 font-display text-[20px] font-semibold leading-snug">
+        {hasComment ? COPY.googleTitle : COPY.googleTitleNoComment}
       </p>
+      <p className="mt-1 text-[14px] leading-relaxed text-white/75">
+        {hasComment ? COPY.googleBody : COPY.googleBodyNoComment}
+      </p>
+      {hasComment && (
+        <blockquote className="mt-3 line-clamp-2 rounded-2xl bg-white/10 px-4 py-2.5 text-[14px] italic leading-snug text-white/90">
+          &ldquo;{offer.comment}&rdquo;
+        </blockquote>
+      )}
       <a
         href={offer.url}
         target="_blank"
@@ -929,13 +943,22 @@ function GoogleCard({ offer }: { offer: GoogleOffer }) {
           <ArrowSquareOutIcon size={18} weight="bold" aria-hidden />
         </span>
       </a>
+      <ol className="mt-3 flex items-center justify-center gap-1.5 text-[12px] font-medium text-white/70" aria-label="How it works">
+        {steps.map((step, i) => (
+          <li key={step} className="flex items-center gap-1.5">
+            {i > 0 && <span aria-hidden className="text-white/35">→</span>}
+            <span className="grid size-4 place-items-center rounded-full bg-white/15 text-[10px] font-bold text-white">{i + 1}</span>
+            {step}
+          </li>
+        ))}
+      </ol>
       <p
-        className={cn("flex items-center justify-center gap-1.5 text-[12.5px] font-medium text-white/70", copied && "mt-3")}
+        className={cn("flex items-start justify-center gap-1.5 text-center text-[12.5px] font-medium text-white", copied && "mt-3")}
         aria-live="polite"
       >
         {copied && (
           <>
-            <CheckIcon size={13} weight="bold" aria-hidden />
+            <CheckIcon size={13} weight="bold" aria-hidden className="mt-0.5 shrink-0" />
             {COPY.googleCopied}
           </>
         )}

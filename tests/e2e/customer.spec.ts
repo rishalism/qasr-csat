@@ -126,14 +126,16 @@ test.describe("customer feedback flow", () => {
       await page.getByRole("button", { name: "Send feedback" }).click();
       await expect(page.getByRole("heading", { level: 1, name: /We are really sorry/ })).toBeVisible();
 
-      const link = page.getByRole("link", { name: /Copy & open Google|Review us on Google/ });
+      const link = page.getByRole("link", { name: /Copy & review on Google|Review us on Google/ });
       await expect(link).toHaveAttribute("href", `https://search.google.com/local/writereview?placeid=${PLACE_ID}`);
-      await expect(link).toHaveText(/Copy & open Google/); // a written comment was given
+      await expect(link).toHaveText(/Copy & review on Google/); // a written comment was given
+      await expect(page.getByText(`“${comment}”`)).toBeVisible();
       const popupPromise = page.waitForEvent("popup");
       await link.click();
       await (await popupPromise).close();
       if (info.project.name === "customer-pixel") {
         expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(comment);
+        await expect(page.getByText(/Copied! In Google/)).toBeVisible();
       }
 
       await expect
