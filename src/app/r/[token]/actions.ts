@@ -26,7 +26,7 @@ const Input = z.object({
 });
 
 export type SubmitInput = z.input<typeof Input>;
-export type SubmitResult = { ok: true; firstName: string } | { ok: false; error: string; field?: "name" | "phone" | "email" };
+export type SubmitResult = { ok: true; firstName: string; reviewId?: string } | { ok: false; error: string; field?: "name" | "phone" | "email" };
 
 export async function submitFeedback(raw: SubmitInput): Promise<SubmitResult> {
   const parsed = Input.safeParse(raw);
@@ -160,5 +160,25 @@ export async function submitFeedback(raw: SubmitInput): Promise<SubmitResult> {
 
   if (input.rating <= 2) after(() => notifyLowRating(review.id));
 
-  return { ok: true, firstName: input.name.split(" ")[0] };
+  return { ok: true, firstName: input.name.split(" ")[0], reviewId: review.id };
+}
+
+const ClickInput = z.object({ token: z.string().min(3).max(64), reviewId: z.uuid() });
+
+/**
+ * Records that the guest tapped through to Google's review form. Only the first tap counts,
+ * and only for a review left through this same QR code. We cannot tell whether they posted.
+ */
+export async function trackGoogleClick(raw: z.input<typeof ClickInput>): Promise<void> {
+  const parsed = ClickInput.safeParse(raw);
+  if (!parsed.success) return;
+  const db = createAdminClient();
+  const { data: qr } = await db.from("qr_codes").select("id").eq("token", parsed.data.token).maybeSingle();
+  if (!qr) return;
+  await db
+    .from("reviews")
+    .update({ google_clicked_at: new Date().toISOString() })
+    .eq("id", parsed.data.reviewId)
+    .eq("qr_id", qr.id)
+    .is("google_clicked_at", null);
 }

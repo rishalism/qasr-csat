@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getStaff } from "@/lib/auth/session";
 import { qrSvg } from "@/lib/qr/generate";
 import { feedbackUrl } from "@/lib/utils";
+import { googleReviewUrl } from "@/lib/google";
 import { t, type I18nText, QUESTION_TYPE_LABEL } from "@/lib/types";
 import { Badge, Card, CardHeader, EmptyState, LinkButton, PageSkeleton, Stars } from "@/components/admin/ui";
 import { ManagersEditor, NewQrButton, OutletActiveToggle, OutletFormButton, QrCard } from "@/components/admin/outlet-qr";
@@ -31,8 +32,17 @@ async function OutletDetail({ params }: { params: PageProps<"/admin/outlets/[id]
   const { data: outlet } = await supabase.from("outlets").select("*").eq("id", id).maybeSingle();
   if (!outlet) notFound();
 
-  const [{ data: stats }, { data: qrs }, { data: recent }, { data: questions }, { data: assigned }, { data: candidates }] =
-    await Promise.all([
+  const now = new Date();
+  const since30d = new Date(now.getTime() - 30 * 24 * 3600 * 1000).toISOString();
+  const [
+    { data: stats },
+    { data: qrs },
+    { data: recent },
+    { data: questions },
+    { data: assigned },
+    { data: candidates },
+    { count: googleClicks30d },
+  ] = await Promise.all([
       supabase.from("outlet_stats").select("*").eq("id", id).maybeSingle(),
       supabase.from("qr_code_stats").select("*").eq("outlet_id", id).order("is_active", { ascending: false }).order("created_at"),
       supabase
@@ -46,6 +56,12 @@ async function OutletDetail({ params }: { params: PageProps<"/admin/outlets/[id]
       canManage
         ? supabase.from("profiles").select("user_id, full_name, email").eq("role", "outlet_manager").order("full_name")
         : Promise.resolve({ data: [] as { user_id: string; full_name: string; email: string | null }[] }),
+      supabase
+        .from("reviews")
+        .select("id", { count: "exact", head: true })
+        .eq("outlet_id", id)
+        .gte("created_at", since30d)
+        .not("google_clicked_at", "is", null),
     ]);
 
   const svgs = await Promise.all((qrs ?? []).map((q) => qrSvg(q.token!)));
@@ -133,6 +149,39 @@ async function OutletDetail({ params }: { params: PageProps<"/admin/outlets/[id]
         </Card>
 
         <div className="flex flex-col gap-4 lg:col-span-5">
+          <Card>
+            <CardHeader
+              title="Google reviews"
+              description="Every guest is offered a link to review this outlet on Google after sending feedback."
+              action={outlet.google_place_id ? <Badge tone="good">On</Badge> : <Badge>Off</Badge>}
+            />
+            <div className="px-5 pb-4 pt-3 text-[13.5px]">
+              {outlet.google_place_id ? (
+                <div className="flex flex-col gap-2">
+                  <p>
+                    <span className="font-semibold tabular">{googleClicks30d ?? 0}</span>
+                    <span className="text-ink-2">
+                      {" "}
+                      of {stats?.reviews_30d ?? 0} guests opened Google in the last 30 days
+                    </span>
+                  </p>
+                  <p className="text-[12.5px] text-muted">Google does not tell us who actually posted, only who opened the review form.</p>
+                  <a
+                    href={googleReviewUrl(outlet.google_place_id)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-brand hover:underline"
+                  >
+                    Test the Google link <ArrowSquareOutIcon size={14} />
+                  </a>
+                </div>
+              ) : (
+                <p className="text-muted">
+                  {canManage ? "Add the outlet's Google Place ID under Edit to turn this on." : "Not set up yet. Ask a Super Admin to add the Google Place ID."}
+                </p>
+              )}
+            </div>
+          </Card>
           <Card>
             <CardHeader title="Outlet managers" description="Managers see only their assigned outlets." />
             <div className="px-3 pb-4 pt-3">

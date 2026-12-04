@@ -12,6 +12,7 @@ import {
 } from "@phosphor-icons/react";
 import { PLACEMENT_LABEL, type Placement } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { parsePlaceId } from "@/lib/google";
 import { Badge, Button, Card, Field, Input, Select } from "./ui";
 import { Modal, Toggle } from "./client-ui";
 import { saveOutlet, setOutletActive, setOutletManagers } from "@/app/admin/(console)/outlets/actions";
@@ -36,7 +37,7 @@ function useAction() {
 export function OutletFormButton({
   outlet,
 }: {
-  outlet?: { id: string; name: string; city: string; address: string | null; phone: string | null };
+  outlet?: { id: string; name: string; city: string; address: string | null; phone: string | null; google_place_id: string | null };
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -45,6 +46,7 @@ export function OutletFormButton({
     city: outlet?.city ?? "",
     address: outlet?.address ?? "",
     phone: outlet?.phone ?? "",
+    googlePlaceId: outlet?.google_place_id ?? "",
   });
   const { pending, run } = useAction();
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
@@ -78,7 +80,11 @@ export function OutletFormButton({
               return r;
             },
             outlet ? "Outlet updated" : "Outlet created",
-            () => setOpen(false),
+            () => {
+              // Show what was stored: a pasted Google link is saved as its bare Place ID.
+              setForm((f) => ({ ...f, googlePlaceId: parsePlaceId(f.googlePlaceId) ?? "" }));
+              setOpen(false);
+            },
           );
         }}
       >
@@ -93,6 +99,34 @@ export function OutletFormButton({
         </Field>
         <Field label="Phone" htmlFor="o-phone">
           <Input id="o-phone" type="tel" value={form.phone} onChange={set("phone")} maxLength={30} />
+        </Field>
+        <Field
+          label="Google Place ID"
+          htmlFor="o-google"
+          hint={
+            <>
+              After sending feedback, every guest is offered a link to review this outlet on Google. Find the ID with{" "}
+              <a
+                href="https://developers.google.com/maps/documentation/places/web-service/place-id#find-id"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-brand hover:underline"
+              >
+                Google&apos;s Place ID Finder
+              </a>
+              . Leave blank to turn it off.
+            </>
+          }
+        >
+          <Input
+            id="o-google"
+            value={form.googlePlaceId}
+            onChange={set("googlePlaceId")}
+            maxLength={500}
+            placeholder="ChIJ…"
+            autoComplete="off"
+            spellCheck={false}
+          />
         </Field>
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="secondary" onClick={() => setOpen(false)}>

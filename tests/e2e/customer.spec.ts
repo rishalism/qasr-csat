@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectStep, next, randomPhone, uniqueName } from "./helpers";
+import { expectStep, localRest, next, randomPhone, uniqueName } from "./helpers";
 
 test.describe("customer feedback flow", () => {
   test("5 star path at Kochi table, with the Kunafa follow-up", async ({ page }, info) => {
@@ -85,6 +85,71 @@ test.describe("customer feedback flow", () => {
     await page.getByRole("radio", { name: /Okay/ }).click();
     await page.getByRole("button", { name: "Back" }).click();
     await expect(page.getByRole("radio", { name: /Okay/ })).toHaveAttribute("aria-checked", "true");
+  });
+
+  test("Google review link is offered after a low rating too, copies the comment and records the tap", async ({ page, context }, info) => {
+    const PLACE_ID = "ChIJTestPlaceId_e2e-0001";
+    const [{ outlet_id }] = await localRest<{ outlet_id: string }[]>("qr_codes?token=eq.calicut-counter&select=outlet_id");
+    const [{ google_place_id: before }] = await localRest<{ google_place_id: string | null }[]>(
+      `outlets?id=eq.${outlet_id}&select=google_place_id`,
+    );
+    const setPlace = (v: string | null) =>
+      localRest(`outlets?id=eq.${outlet_id}`, { method: "PATCH", body: JSON.stringify({ google_place_id: v }) });
+    await setPlace(PLACE_ID);
+    // Never reach the real Google from tests.
+    await context.route("https://search.google.com/**", (r) => r.fulfill({ status: 200, body: "google stub" }));
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
+
+    try {
+      const name = uniqueName("Google");
+      const comment = `Cold kunafa ${Date.now().toString(36)}`;
+      await page.goto("/r/calicut-counter");
+      await page.getByRole("button", { name: "Let's go" }).click();
+      await page.getByRole("radio", { name: "1 star", exact: true }).click();
+      await expectStep(page, "How was the taste?");
+      await page.getByRole("radio", { name: /Not for me/ }).click();
+      await expectStep(page, "Which desserts did you try?");
+      await page.getByRole("button", { name: "Skip" }).click();
+      await expectStep(page, "What went wrong?");
+      await page.getByRole("button", { name: /Slow service/ }).click();
+      await next(page);
+      await expectStep(page, "How long did you wait?");
+      await page.getByRole("radio", { name: /Over 20 min/ }).click();
+      await expectStep(page, "Would you visit us again?");
+      await page.getByRole("radio", { name: /No/ }).click();
+      await expectStep(page, /Anything else/);
+      await page.getByRole("textbox").fill(comment);
+      await next(page);
+
+      await page.getByLabel("Your name").fill(name);
+      await page.getByLabel("Mobile number").fill(randomPhone());
+      await page.getByRole("button", { name: "Send feedback" }).click();
+      await expect(page.getByRole("heading", { level: 1, name: /We are really sorry/ })).toBeVisible();
+
+      const link = page.getByRole("link", { name: /Copy & open Google|Review us on Google/ });
+      await expect(link).toHaveAttribute("href", `https://search.google.com/local/writereview?placeid=${PLACE_ID}`);
+      await expect(link).toHaveText(/Copy & open Google/); // a written comment was given
+      const popupPromise = page.waitForEvent("popup");
+      await link.click();
+      await (await popupPromise).close();
+      if (info.project.name === "customer-pixel") {
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(comment);
+      }
+
+      await expect
+        .poll(async () => {
+          const rows = await localRest<{ google_clicked_at: string | null }[]>(
+            `reviews?outlet_id=eq.${outlet_id}&select=google_clicked_at,customers!inner(name)&customers.name=eq.${encodeURIComponent(name)}`,
+          );
+          return rows[0]?.google_clicked_at ?? null;
+        })
+        .not.toBeNull();
+      // Still on the thank-you page: no auto-close while the Google link is showing.
+      await page.waitForTimeout(6500);
+      await expect(link).toBeVisible();
+    } finally {
+      await setPlace(before);
+    }
   });
 
   test("unknown code shows a friendly not-found page", async ({ page }) => {

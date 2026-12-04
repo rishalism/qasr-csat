@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { after } from "next/server";
 import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { googleReviewUrl } from "@/lib/google";
 import { questionsForOutlet } from "@/lib/questions/engine";
 import type { Product, Question } from "@/lib/types";
 import { FeedbackFlow } from "./flow";
@@ -38,7 +39,7 @@ async function FeedbackContent({ params }: { params: PageProps<"/r/[token]">["pa
 
   const { data: qr } = await db
     .from("qr_codes")
-    .select("id, token, placement, is_active, outlet_id, outlets!inner(id, name, city, is_active)")
+    .select("id, token, placement, is_active, outlet_id, outlets!inner(id, name, city, is_active, google_place_id)")
     .eq("token", token)
     .maybeSingle();
 
@@ -75,6 +76,7 @@ async function FeedbackContent({ params }: { params: PageProps<"/r/[token]">["pa
       questions={questions}
       products={products}
       heroImage={hero}
+      googleUrl={qr.outlets.google_place_id ? googleReviewUrl(qr.outlets.google_place_id) : null}
     />
   );
 }

@@ -87,3 +87,17 @@ export async function next(page: Page) {
 export async function expectStep(page: Page, heading: string | RegExp) {
   await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
 }
+
+/** Local test database only: a PostgREST call with the service key (bypasses RLS). */
+export async function localRest<T = unknown>(path: string, init: RequestInit = {}): Promise<T> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("Load .env.local before running e2e tests (needs the local Supabase service key).");
+  if (!/127\.0\.0\.1|localhost/.test(url)) throw new Error("localRest only runs against a local Supabase.");
+  const res = await fetch(`${url}/rest/v1/${path}`, {
+    ...init,
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "return=representation", ...init.headers },
+  });
+  if (!res.ok) throw new Error(`${init.method ?? "GET"} ${path}: ${res.status} ${await res.text()}`);
+  return (await res.json()) as T;
+}

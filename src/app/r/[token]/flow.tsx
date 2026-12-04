@@ -2,7 +2,16 @@
 
 import { useEffect, useMemo, useReducer, useRef, useState, useTransition } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeftIcon, ArrowRightIcon, CircleNotchIcon, LockSimpleIcon, MapPinIcon } from "@phosphor-icons/react";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ArrowSquareOutIcon,
+  CheckIcon,
+  CircleNotchIcon,
+  GoogleLogoIcon,
+  LockSimpleIcon,
+  MapPinIcon,
+} from "@phosphor-icons/react";
 import { Logo } from "@/components/brand/logo";
 import { COPY, RATING_REACTIONS } from "@/components/customer/copy";
 import { DessertTile } from "@/components/customer/dessert-tile";
@@ -12,7 +21,7 @@ import { isAnswered, pruneAnswers, visibleQuestions } from "@/lib/questions/engi
 import type { AnswerValue, Answers, Product, Question } from "@/lib/types";
 import { t } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { submitFeedback } from "./actions";
+import { submitFeedback, trackGoogleClick } from "./actions";
 
 type State = { step: string; dir: 1 | -1; rating: number | null; answers: Answers };
 type Action =
@@ -82,12 +91,15 @@ export function FeedbackFlow({
   questions,
   products,
   heroImage,
+  googleUrl,
 }: {
   token: string;
   outlet: { name: string; city: string };
   questions: Question[];
   products: Product[];
   heroImage: string | null;
+  /** The outlet's Google "write a review" link; null when no Place ID is set. */
+  googleUrl: string | null;
 }) {
   const reduce = useReducedMotion();
   const { reducer, steps } = useMemo(() => makeReducer(questions), [questions]);
@@ -95,6 +107,7 @@ export function FeedbackFlow({
   const [preview, setPreview] = useState<number | null>(null);
   const startedAt = useRef(0);
   const [firstName, setFirstName] = useState("");
+  const [reviewId, setReviewId] = useState<string | null>(null);
 
   const list = steps(state);
   const idx = list.indexOf(state.step);
@@ -228,18 +241,37 @@ export function FeedbackFlow({
                   rating={state.rating}
                   answers={state.answers}
                   getStartedAt={() => startedAt.current}
-                  onDone={(name) => {
+                  onDone={(name, id) => {
                     setFirstName(name);
+                    setReviewId(id ?? null);
                     dispatch({ type: "done" });
                   }}
                 />
               )}
 
-              {state.step === "done" && <ThankYou rating={state.rating ?? 5} firstName={firstName} outlet={outlet} />}
+              {state.step === "done" && (
+                <ThankYou
+                  rating={state.rating ?? 5}
+                  firstName={firstName}
+                  outlet={outlet}
+                  google={
+                    googleUrl
+                      ? {
+                          url: googleUrl,
+                          comment: writtenComment(questions, state.rating, state.answers),
+                          onOpen: () => {
+                            if (reviewId) void trackGoogleClick({ token, reviewId }).catch(() => {});
+                          },
+                        }
+                      : null
+                  }
+                />
+              )}
 
               {state.step === "sent" && (
                 <AlreadySent
                   outlet={outlet}
+                  googleUrl={googleUrl}
                   onRestart={() => {
                     try {
                       localStorage.removeItem(sentKey(token));
@@ -536,7 +568,7 @@ function ContactStep({
   rating: number;
   answers: Answers;
   getStartedAt: () => number;
-  onDone: (firstName: string) => void;
+  onDone: (firstName: string, reviewId?: string) => void;
 }) {
   // Never pre-fill or remember contact details: QR phones and counter tablets are shared.
   const [name, setName] = useState("");
@@ -570,7 +602,7 @@ function ContactStep({
         try {
           localStorage.setItem(sentKey(token), String(Date.now()));
         } catch {}
-        onDone(res.firstName);
+        onDone(res.firstName, res.reviewId);
       } else {
         setError({ message: res.error, field: res.field });
         if (res.field) document.getElementById(res.field)?.focus();
@@ -710,7 +742,30 @@ function ContactStep({
 /** Best-effort auto close: browsers only allow it for a fresh tab with this page as its only history entry. */
 const AUTO_CLOSE_MS = 6000;
 
-function ThankYou({ rating, firstName, outlet }: { rating: number; firstName: string; outlet: { name: string } }) {
+/** The guest's own written answers, joined the same way the server stores them as the review comment. */
+function writtenComment(questions: Question[], rating: number | null, answers: Answers): string {
+  return visibleQuestions(questions, rating, answers)
+    .filter((q) => q.type === "long_text" || q.type === "short_text")
+    .map((q) => answers[q.id])
+    .filter((v): v is string => typeof v === "string" && v.trim().length > 0)
+    .join("\n")
+    .trim();
+}
+
+type GoogleOffer = { url: string; comment: string; onOpen: () => void };
+
+function ThankYou({
+  rating,
+  firstName,
+  outlet,
+  google,
+}: {
+  rating: number;
+  firstName: string;
+  outlet: { name: string };
+  /** Offered after every review, whatever the rating: Google does not allow asking only happy guests. */
+  google: GoogleOffer | null;
+}) {
   const reduce = useReducedMotion();
   const low = rating <= 2;
   const mid = rating === 3;
@@ -737,6 +792,8 @@ function ThankYou({ rating, firstName, outlet }: { rating: number; firstName: st
   }, [low, reduce]);
 
   useEffect(() => {
+    // Keep the page open while the Google link is on screen.
+    if (google) return;
     const id = setTimeout(() => {
       try {
         window.close();
@@ -745,7 +802,7 @@ function ThankYou({ rating, firstName, outlet }: { rating: number; firstName: st
       setCloseHint(true);
     }, AUTO_CLOSE_MS);
     return () => clearTimeout(id);
-  }, []);
+  }, [google]);
 
   const title = low ? COPY.thanksLow : mid ? COPY.thanksMid : COPY.thanksHigh;
   const body = low ? COPY.thanksLowBody : mid ? COPY.thanksMidBody : COPY.thanksHighBody;
@@ -770,6 +827,7 @@ function ThankYou({ rating, firstName, outlet }: { rating: number; firstName: st
         >
           {body}
         </motion.p>
+        {google && <GoogleCard offer={google} />}
         <AnimatePresence>
           {closeHint && (
             <motion.p
@@ -788,13 +846,33 @@ function ThankYou({ rating, firstName, outlet }: { rating: number; firstName: st
   );
 }
 
-function AlreadySent({ outlet, onRestart }: { outlet: { name: string }; onRestart: () => void }) {
+function AlreadySent({
+  outlet,
+  googleUrl,
+  onRestart,
+}: {
+  outlet: { name: string };
+  googleUrl: string | null;
+  onRestart: () => void;
+}) {
   return (
     <div className="flex flex-1 flex-col items-center text-center text-white" role="status">
       <div className="flex flex-1 flex-col items-center justify-center">
         <SuccessMark still />
         <h1 className="mt-10 font-display text-[32px] font-bold leading-[1.1] tracking-tight">{COPY.sentTitle}</h1>
         <p className="mt-3 max-w-[30ch] text-[16px] leading-relaxed text-white/75">{COPY.sentBody}</p>
+        {googleUrl && (
+          <a
+            href={googleUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-5 text-[14px] font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white/15"
+          >
+            <GoogleLogoIcon size={16} weight="bold" aria-hidden />
+            {COPY.googleCta}
+            <ArrowSquareOutIcon size={14} weight="bold" aria-hidden />
+          </a>
+        )}
         <button
           type="button"
           onClick={onRestart}
@@ -805,6 +883,64 @@ function AlreadySent({ outlet, onRestart }: { outlet: { name: string }; onRestar
       </div>
       <BrandFooter outlet={outlet} />
     </div>
+  );
+}
+
+function GoogleCard({ offer }: { offer: GoogleOffer }) {
+  const reduce = useReducedMotion();
+  const [copied, setCopied] = useState(false);
+  const hasComment = offer.comment.length > 0;
+
+  // A real link (not window.open) so popup blockers leave it alone and phones can hand it to the Maps app.
+  const onClick = () => {
+    offer.onOpen();
+    if (!hasComment) return;
+    try {
+      navigator.clipboard
+        ?.writeText(offer.comment)
+        .then(() => setCopied(true))
+        .catch(() => {});
+    } catch {}
+  };
+
+  return (
+    <motion.div
+      initial={reduce ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.6, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      className="mt-8 w-full rounded-[28px] bg-white/10 p-5 text-left ring-1 ring-white/15"
+    >
+      <p className="font-display text-[19px] font-semibold leading-snug">{COPY.googleTitle}</p>
+      <p className="mt-1 text-[14px] leading-relaxed text-white/75">
+        {hasComment ? COPY.googleBodyWithComment : COPY.googleBody}
+      </p>
+      <a
+        href={offer.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={onClick}
+        className="mt-4 flex h-[56px] w-full items-center justify-between rounded-full bg-white pl-6 pr-2 text-[16px] font-bold text-brand shadow-[0_18px_40px_-18px_rgb(0_0_60/0.7)] transition-colors hover:bg-brand-mist active:scale-[0.98]"
+      >
+        <span className="flex items-center gap-2.5">
+          <GoogleLogoIcon size={20} weight="bold" aria-hidden />
+          {hasComment ? COPY.googleCtaCopy : COPY.googleCta}
+        </span>
+        <span className="grid size-10 place-items-center rounded-full bg-brand text-white">
+          <ArrowSquareOutIcon size={18} weight="bold" aria-hidden />
+        </span>
+      </a>
+      <p
+        className={cn("flex items-center justify-center gap-1.5 text-[12.5px] font-medium text-white/70", copied && "mt-3")}
+        aria-live="polite"
+      >
+        {copied && (
+          <>
+            <CheckIcon size={13} weight="bold" aria-hidden />
+            {COPY.googleCopied}
+          </>
+        )}
+      </p>
+    </motion.div>
   );
 }
 

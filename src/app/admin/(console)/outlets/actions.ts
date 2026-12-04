@@ -5,14 +5,30 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/session";
 import { slugify } from "@/lib/utils";
+import { parsePlaceId } from "@/lib/google";
 
 const OutletInput = z.object({
   name: z.string().trim().min(2, "Name is required").max(80),
   city: z.string().trim().min(2, "City is required").max(60),
   address: z.string().trim().max(200).optional().or(z.literal("")),
   phone: z.string().trim().max(30).optional().or(z.literal("")),
+  /** Place ID or a Google link containing one; blank turns the Google prompt off. */
+  googlePlaceId: z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .transform((v, ctx) => {
+      if (!v) return null;
+      const id = parsePlaceId(v);
+      if (!id) {
+        ctx.addIssue({ code: "custom", message: "That does not look like a Google Place ID. Paste the ID itself, e.g. ChIJ…" });
+        return z.NEVER;
+      }
+      return id;
+    }),
 });
-export type OutletInput = z.infer<typeof OutletInput>;
+export type OutletInput = z.input<typeof OutletInput>;
 type Result = { ok: true; id?: string } | { ok: false; error: string };
 
 export async function saveOutlet(id: string | null, raw: OutletInput): Promise<Result> {
@@ -21,7 +37,13 @@ export async function saveOutlet(id: string | null, raw: OutletInput): Promise<R
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const v = parsed.data;
   const supabase = await createClient();
-  const row = { name: v.name, city: v.city, address: v.address || null, phone: v.phone || null };
+  const row = {
+    name: v.name,
+    city: v.city,
+    address: v.address || null,
+    phone: v.phone || null,
+    google_place_id: v.googlePlaceId,
+  };
 
   if (id) {
     const { error } = await supabase.from("outlets").update(row).eq("id", id);

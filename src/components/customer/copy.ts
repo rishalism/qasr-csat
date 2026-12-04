@@ -33,6 +33,13 @@ export const COPY = {
   thanksMidBody: "Your feedback goes straight to our team so we can do better next time.",
   thanksLowBody: "Your outlet manager will look into this personally. Thank you for telling us.",
   closeHint: "All done. You can close this page now.",
+  // Shown to every guest whatever their rating (Google bans asking only happy guests).
+  googleTitle: "Would you share this on Google?",
+  googleBody: "A quick Google review helps other people find us.",
+  googleBodyWithComment: "We'll copy your comment so you can paste it straight into your Google review.",
+  googleCta: "Review us on Google",
+  googleCtaCopy: "Copy & open Google",
+  googleCopied: "Comment copied. Paste it into your review.",
   sentTitle: "We've got your feedback",
   sentBody: "Thank you for sharing it. You can close this page now.",
   sentAgain: "Not you? Start a new review",

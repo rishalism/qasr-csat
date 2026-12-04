@@ -129,14 +129,14 @@ isOneToOne: false
                   ]
                 },"outlets": {
                   Row: {
-                    "address": string | null,"city": string,"created_at": string,"id": string,"image_url": string | null,"is_active": boolean,"name": string,"phone": string | null,"slug": string
+                    "address": string | null,"city": string,"created_at": string,"google_place_id": string | null,"id": string,"image_url": string | null,"is_active": boolean,"name": string,"phone": string | null,"slug": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"city": string,"created_at"?: string,"id"?: string,"image_url"?: string | null,"is_active"?: boolean,"name": string,"phone"?: string | null,"slug": string
+                    "address"?: string | null,"city": string,"created_at"?: string,"google_place_id"?: string | null,"id"?: string,"image_url"?: string | null,"is_active"?: boolean,"name": string,"phone"?: string | null,"slug": string
                   }
                   Update: {
-                    "address"?: string | null,"city"?: string,"created_at"?: string,"id"?: string,"image_url"?: string | null,"is_active"?: boolean,"name"?: string,"phone"?: string | null,"slug"?: string
+                    "address"?: string | null,"city"?: string,"created_at"?: string,"google_place_id"?: string | null,"id"?: string,"image_url"?: string | null,"is_active"?: boolean,"name"?: string,"phone"?: string | null,"slug"?: string
                   }
                   Relationships: [
                     
@@ -339,14 +339,14 @@ isOneToOne: false
                   ]
                 },"reviews": {
                   Row: {
-                    "comment": string | null,"created_at": string,"customer_id": string,"id": string,"outlet_id": string,"placement": Database["public"]['Enums']["qr_placement"],"qr_id": string | null,"rating": number,"resolved_at": string | null,"resolved_by": string | null,"sentiment": Database["public"]['Enums']["sentiment"],"status": Database["public"]['Enums']["review_status"],"topics": (string)[]
+                    "comment": string | null,"created_at": string,"customer_id": string,"google_clicked_at": string | null,"id": string,"outlet_id": string,"placement": Database["public"]['Enums']["qr_placement"],"qr_id": string | null,"rating": number,"resolved_at": string | null,"resolved_by": string | null,"sentiment": Database["public"]['Enums']["sentiment"],"status": Database["public"]['Enums']["review_status"],"topics": (string)[]
                   }
                   ComputedFields: never
                   Insert: {
-                    "comment"?: string | null,"created_at"?: string,"customer_id": string,"id"?: string,"outlet_id": string,"placement": Database["public"]['Enums']["qr_placement"],"qr_id"?: string | null,"rating": number,"resolved_at"?: string | null,"resolved_by"?: string | null,"sentiment"?: Database["public"]['Enums']["sentiment"],"status"?: Database["public"]['Enums']["review_status"],"topics"?: (string)[]
+                    "comment"?: string | null,"created_at"?: string,"customer_id": string,"google_clicked_at"?: string | null,"id"?: string,"outlet_id": string,"placement": Database["public"]['Enums']["qr_placement"],"qr_id"?: string | null,"rating": number,"resolved_at"?: string | null,"resolved_by"?: string | null,"sentiment"?: Database["public"]['Enums']["sentiment"],"status"?: Database["public"]['Enums']["review_status"],"topics"?: (string)[]
                   }
                   Update: {
-                    "comment"?: string | null,"created_at"?: string,"customer_id"?: string,"id"?: string,"outlet_id"?: string,"placement"?: Database["public"]['Enums']["qr_placement"],"qr_id"?: string | null,"rating"?: number,"resolved_at"?: string | null,"resolved_by"?: string | null,"sentiment"?: Database["public"]['Enums']["sentiment"],"status"?: Database["public"]['Enums']["review_status"],"topics"?: (string)[]
+                    "comment"?: string | null,"created_at"?: string,"customer_id"?: string,"google_clicked_at"?: string | null,"id"?: string,"outlet_id"?: string,"placement"?: Database["public"]['Enums']["qr_placement"],"qr_id"?: string | null,"rating"?: number,"resolved_at"?: string | null,"resolved_by"?: string | null,"sentiment"?: Database["public"]['Enums']["sentiment"],"status"?: Database["public"]['Enums']["review_status"],"topics"?: (string)[]
                   }
                   Relationships: [
                     {
